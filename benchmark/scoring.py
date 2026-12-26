@@ -1,12 +1,12 @@
 """
 Compare an incident report with the expected answers for its alert.
 
-Every alert has an expected severity, reachability, CVSS score, prior exposure
-count and list of failed lookups. A few also have bounds on EPSS or confidence,
+Every alert has expected values for EXACT_FIELDS and an expected list of failed
+lookups. They were written from NVD, CISA and the seed data, not from reports. A few also have bounds on EPSS or confidence,
 or MITRE techniques that must be present.
 
 Expected severities follow the rating rules in agent/nodes/aggregator.py,
-applied by hand to the NVD score and the seeded attack graph. The benchmark
+applied by hand to those facts. The benchmark
 therefore tests whether ARGUS finds the right data and applies the rules, not
 whether the rules match an analyst's judgement.
 """
@@ -15,10 +15,18 @@ from typing import Any
 
 EXACT_FIELDS = [
     "severity",
-    "reachable_from_internet",
     "cvss_score",
+    "affected",
+    "exposure",
+    "reachable_from_internet",
+    "known_exploited_since",
     "prior_exposure_count",
+    "prior_status",
+    "duplicate_of",
 ]
+
+
+SEVERITY_ORDER = ["INFORMATIONAL", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
 
 
 def _gaps_match(gaps: list[str], expected: list[str]) -> bool:
@@ -88,6 +96,20 @@ def summarise(results: list[dict[str, Any]]) -> dict[str, Any]:
         outcomes = list(outcomes)
         return {"passed": sum(outcomes), "total": len(outcomes)}
 
+    def severity_errors(ratings) -> dict[str, int]:
+        """Too low means a missed problem, too high means wasted work."""
+        pairs = [
+            (SEVERITY_ORDER.index(got), SEVERITY_ORDER.index(want))
+            for got, want in ratings
+            if got in SEVERITY_ORDER
+        ]
+        return {
+            "correct": sum(got == want for got, want in pairs),
+            "too_low": sum(got < want for got, want in pairs),
+            "too_high": sum(got > want for got, want in pairs),
+            "total": len(results),
+        }
+
     names = dict.fromkeys(name for r in results for name in r["checks"])
     categories = dict.fromkeys(r["category"] for r in results)
     times = [r["elapsed_seconds"] for r in results if not r["error"]]
@@ -105,9 +127,16 @@ def summarise(results: list[dict[str, Any]]) -> dict[str, Any]:
             )
             for name in names
         },
+        "severity": severity_errors(
+            (
+                r["checks"]["severity"]["actual"],
+                r["checks"]["severity"]["expected"],
+            )
+            for r in results
+        ),
         # What you would score by copying the scanner's severity
-        "scanner_severity_baseline": count(
-            r["scanner_severity"] == r["checks"]["severity"]["expected"]
+        "scanner_severity_baseline": severity_errors(
+            (r["scanner_severity"], r["checks"]["severity"]["expected"])
             for r in results
         ),
         "avg_investigation_seconds": round(sum(times) / len(times), 2)

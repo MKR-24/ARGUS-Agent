@@ -39,20 +39,35 @@ class IncidentReport(BaseModel):
     cvss_version: str | None = None
     epss_score: float | None = None
     cve_description: str | None = None
+    known_exploited_since: str | None = None  # on CISA's exploited list since
+
+    # Version check: "affected", "not_affected", "unknown", or None without a CVE
+    affected: str | None = None
+    component: str | None = None
+    installed_version: str | None = None
+    fixed_version: str | None = None
 
     # Graph findings
     # None means unknown: the lookup failed, which is not the same as False
     reachable_from_internet: bool | None = None
     attack_paths: list[list[str]] = Field(default_factory=list)
     hop_count: int | None = None
+    exposure: str | None = None  # "direct", "indirect", "none"; None is unknown
+    owner: str | None = None
+    criticality: str | None = None
 
     # History findings:
     prior_exposure_count: int | None = None
     unresolved_prior: int | None = None
+    # Latest record: open, fixed, accepted_risk or false_positive; "new" if none
+    prior_status: str | None = None
+    duplicate_of: str | None = None  # the open record this alert belongs to
 
     # Verdict
     severity: Severity = Severity.informational
-    severity_source: str = "cvss"  # "cvss", or "scanner" when no score was found
+    severity_source: str = (
+        "cvss"  # "cvss", "scanner" (no score found) or "version" (not affected)
+    )
     data_gaps: list[str] = Field(default_factory=list)
     remediation: list[str] = Field(default_factory=list)
     summary: str = ""
@@ -64,4 +79,4 @@ class IncidentReport(BaseModel):
 
     # Audit
     langsmith_trace_url: str | None = None
-    report_version: str = "2.1"
+    report_version: str = "2.2"

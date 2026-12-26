@@ -1,0 +1,200 @@
+[
+    {
+        "alert_id": "TRI-001",
+        "service_id": "user-svc",
+        "cve_id": "CVE-2021-45046",
+        "scanner": "grype",
+        "severity_raw": "CRITICAL",
+        "description": "Incomplete Log4Shell fix: Log4j 2.x before 2.16.0 in user-svc.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-002",
+        "service_id": "payment-svc",
+        "cve_id": "CVE-2021-44228",
+        "scanner": "grype",
+        "severity_raw": "CRITICAL",
+        "description": "Log4Shell reported for payment-svc.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-003",
+        "service_id": "payment-svc",
+        "cve_id": "CVE-2021-45046",
+        "scanner": "grype",
+        "severity_raw": "CRITICAL",
+        "description": "Incomplete Log4Shell fix reported for payment-svc.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-004",
+        "service_id": "redis-session",
+        "cve_id": "CVE-2024-31449",
+        "scanner": "trivy",
+        "severity_raw": "HIGH",
+        "description": "Redis Lua library stack overflow in the session cache.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-005",
+        "service_id": "grafana",
+        "cve_id": "CVE-2021-43798",
+        "scanner": "grype",
+        "severity_raw": "HIGH",
+        "description": "Grafana plugin path traversal.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-006",
+        "service_id": "grafana",
+        "cve_id": "CVE-2024-9264",
+        "scanner": "trivy",
+        "severity_raw": "CRITICAL",
+        "description": "Grafana SQL Expressions command injection.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-007",
+        "service_id": "vault-01",
+        "cve_id": "CVE-2024-2660",
+        "scanner": "trivy",
+        "severity_raw": "MEDIUM",
+        "description": "Vault TLS certificate authentication flaw with OCSP.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-008",
+        "service_id": "vault-01",
+        "cve_id": "CVE-2024-7594",
+        "scanner": "trivy",
+        "severity_raw": "HIGH",
+        "description": "Vault SSH secrets engine accepts unrestricted principals.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-009",
+        "service_id": "api-gw",
+        "cve_id": "CVE-2023-48795",
+        "scanner": "grype",
+        "severity_raw": "MEDIUM",
+        "description": "Terrapin SSH prefix truncation in the api-gw image.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-010",
+        "service_id": "auth-svc",
+        "cve_id": "CVE-2023-48795",
+        "scanner": "grype",
+        "severity_raw": "MEDIUM",
+        "description": "Terrapin SSH prefix truncation in the auth-svc image.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-011",
+        "service_id": "pg-main",
+        "cve_id": "CVE-2023-5869",
+        "scanner": "trivy",
+        "severity_raw": "HIGH",
+        "description": "PostgreSQL array overflow in pg-main.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-012",
+        "service_id": "pg-order",
+        "cve_id": "CVE-2024-7348",
+        "scanner": "trivy",
+        "severity_raw": "HIGH",
+        "description": "pg_dump race condition in pg-order.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-013",
+        "service_id": "order-svc",
+        "cve_id": "CVE-2024-24790",
+        "scanner": "trivy",
+        "severity_raw": "CRITICAL",
+        "description": "Go net/netip handles IPv4-mapped IPv6 addresses incorrectly.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-014",
+        "service_id": "notify-svc",
+        "cve_id": "CVE-2023-32002",
+        "scanner": "trivy",
+        "severity_raw": "CRITICAL",
+        "description": "Node.js policy bypass through Module._load.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-015",
+        "service_id": "admin-svc",
+        "cve_id": "CVE-2022-22963",
+        "scanner": "grype",
+        "severity_raw": "CRITICAL",
+        "description": "Spring Cloud Function RCE reported for a Python service.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-016",
+        "service_id": "user-svc",
+        "cve_id": "CVE-2021-44228",
+        "scanner": "grype",
+        "severity_raw": "CRITICAL",
+        "description": "Second scanner reports Log4Shell in user-svc.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-017",
+        "service_id": "pg-main",
+        "cve_id": "CVE-2024-7348",
+        "scanner": "grype",
+        "severity_raw": "HIGH",
+        "description": "Second scanner reports the pg_dump race condition in pg-main.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-018",
+        "service_id": "payment-svc",
+        "cve_id": "CVE-2022-22950",
+        "scanner": "trivy",
+        "severity_raw": "MEDIUM",
+        "description": "Spring Expression denial of service in payment-svc.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-019",
+        "service_id": "notify-svc",
+        "cve_id": "CVE-2023-44487",
+        "scanner": "trivy",
+        "severity_raw": "HIGH",
+        "description": "HTTP/2 Rapid Reset in the notify-svc Node.js runtime.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-020",
+        "service_id": "kafka-01",
+        "cve_id": "CVE-2023-25194",
+        "scanner": "trivy",
+        "severity_raw": "HIGH",
+        "description": "Kafka Connect JNDI injection.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-021",
+        "service_id": "lb-01",
+        "cve_id": "CVE-2024-24989",
+        "scanner": "trivy",
+        "severity_raw": "HIGH",
+        "description": "nginx HTTP/3 worker crash in lb-01.",
+        "category": "triage"
+    },
+    {
+        "alert_id": "TRI-022",
+        "service_id": "redis-session",
+        "cve_id": "CVE-2025-49844",
+        "scanner": "trivy",
+        "severity_raw": "CRITICAL",
+        "description": "Redis Lua use-after-free (RediShell) in the session cache.",
+        "category": "triage"
+    }
+]

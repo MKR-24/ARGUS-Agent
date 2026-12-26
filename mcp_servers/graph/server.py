@@ -35,8 +35,8 @@ async def get_service_info(service_id: str) -> dict[str, Any]:
         res = await session.run(
             """
             MATCH (s:Node {id:$sid})
-            OPTIONAL MATCH (s)-[:AFFECTED_BY]->(c:CVE)
-            RETURN s,collect(c.id) AS cves
+            OPTIONAL MATCH (s)-[:RUNS]->(c:Component)
+            RETURN s, collect(properties(c)) AS components
         """,
             sid=service_id,
         )
@@ -50,7 +50,9 @@ async def get_service_info(service_id: str) -> dict[str, Any]:
             type=node["type"],
             version=node.get("version"),
             language=node.get("language"),
-            cves=record["cves"],
+            owner=node.get("owner"),
+            criticality=node.get("criticality"),
+            components=record["components"],
         ).model_dump()
 
 
@@ -58,7 +60,9 @@ async def get_service_info(service_id: str) -> dict[str, Any]:
 async def find_attack_paths(target_service_id: str) -> dict[str, Any]:
     """
     Find shortest attack paths from the internet to the target service.
-    Returns paths with hop count and internet reachability flag.
+    Returns paths with hop count, an internet reachability flag, and exposure:
+    "direct" if only load balancers and gateways are in between, "indirect" if
+    an attacker would first have to take over another service, else "none".
     """
     target_service_id = target_service_id.strip()
     if not target_service_id:
@@ -75,11 +79,24 @@ async def find_attack_paths(target_service_id: str) -> dict[str, Any]:
             tid=target_service_id,
         )
         records = await res.data()
+        res = await session.run(
+            """
+            RETURN EXISTS {
+                MATCH path=(:Node {id: 'internet'})
+                    -[:CONNECTS_TO*1..6]->(:Node {id: $tid})
+                WHERE all(n IN nodes(path)[1..-1] WHERE n.type IN $proxies)
+            } AS direct
+            """,
+            tid=target_service_id,
+            proxies=["network", "gateway"],
+        )
+        direct = (await res.single())["direct"]
 
     if not records:
         return {
             "paths": [],
             "reachable_from_internet": False,
+            "exposure": "none",
             "message": f"No path from internet to '{target_service_id}'",
         }
     paths = [
@@ -90,7 +107,11 @@ async def find_attack_paths(target_service_id: str) -> dict[str, Any]:
         ).model_dump()
         for r in records
     ]
-    return {"paths": paths, "reachable_from_internet": True}
+    return {
+        "paths": paths,
+        "reachable_from_internet": True,
+        "exposure": "direct" if direct else "indirect",
+    }
 
 
 if __name__ == "__main__":

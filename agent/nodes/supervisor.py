@@ -10,7 +10,7 @@ from agent.streaming import get_stream
 logger = logging.getLogger(__name__)
 
 # Fixed execution order for Phase 3
-SUB_AGENT_SEQUENCE = ["cve_agent", "graph_agent", "history_agent", "reachability_agent"]
+SUB_AGENT_SEQUENCE = ["cve_agent", "graph_agent", "version_agent", "history_agent"]
 
 
 async def supervisor_node(state: AgentState) -> Command:

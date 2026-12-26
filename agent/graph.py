@@ -16,7 +16,7 @@ from .nodes.supervisor import supervisor_node
 from .nodes.cve_agent import cve_agent_node
 from .nodes.graph_agent import graph_agent_node
 from .nodes.history_agent import history_agent_node
-from .nodes.reachability_agent import reachability_agent_node
+from .nodes.version_agent import version_agent_node
 from .nodes.aggregator import aggregator_node
 from .nodes.mitre_tagger import mitre_tagger_node
 from .nodes.hitl import hitl_node
@@ -36,7 +36,7 @@ def build_graph() -> StateGraph:
     builder.add_node("graph_agent", graph_agent_node)
     builder.add_node("history_agent", history_agent_node)
     builder.add_node("visual_intel_agent", visual_intel_agent_node)
-    builder.add_node("reachability_agent", reachability_agent_node)
+    builder.add_node("version_agent", version_agent_node)
     builder.add_node("aggregator", aggregator_node)
     builder.add_node("mitre_tagger", mitre_tagger_node)
     builder.add_node("hitl_interrupt", hitl_node)
@@ -76,7 +76,7 @@ async def run_investigation(
         "cve_findings": {},
         "graph_findings": {},
         "history_findings": {},
-        "reachability_findings": {},
+        "version_findings": {},
         "evidence_images": evidence_images or [],  # NEW
         "visual_findings": {},
         "next_agent": "",

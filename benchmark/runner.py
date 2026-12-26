@@ -1,6 +1,6 @@
 """
 ARGUS benchmark runner.
-Runs the 30 alerts through the agent and compares each report with the
+Runs the 52 alerts through the agent and compares each report with the
 expected answers in ground_truth/expected.json.
 
 Needs Neo4j and Qdrant with the seed data, and access to NVD and EPSS.
@@ -25,7 +25,7 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 BENCHMARK_DIR = Path(__file__).parent
-CATEGORIES = ["real", "synthetic", "adversarial"]
+CATEGORIES = ["real", "synthetic", "adversarial", "triage"]
 RESULTS_PATH = Path("benchmark_results.json")
 
 
@@ -111,7 +111,15 @@ def print_results(results: dict[str, Any]) -> None:
     print("By check")
     for name, count in summary["checks"].items():
         line(f"  {name}", count)
-    line("Scanner severity baseline", summary["scanner_severity_baseline"])
+    for label, key in [
+        ("Severity by ARGUS", "severity"),
+        ("Severity by scanner", "scanner_severity_baseline"),
+    ]:
+        s = summary[key]
+        print(
+            f"{label:<28}{s['correct']}/{s['total']}, "
+            f"{s['too_low']} too low, {s['too_high']} too high"
+        )
     print(f"{'Errors':<28}{summary['errors']}")
     print(f"{'Avg investigation time':<28}{summary['avg_investigation_seconds']}s")
 

@@ -7,9 +7,14 @@ from benchmark.scoring import EXACT_FIELDS, score_report, summarise
 
 EXPECTED = {
     "severity": "CRITICAL",
-    "reachable_from_internet": True,
     "cvss_score": 10.0,
+    "affected": "affected",
+    "exposure": "direct",
+    "reachable_from_internet": True,
+    "known_exploited_since": "2021-12-10",
     "prior_exposure_count": 5,
+    "prior_status": "open",
+    "duplicate_of": "scan-001",
     "data_gaps": [],
 }
 CORRECT = dict(EXPECTED)
@@ -35,6 +40,9 @@ def test_empty_report_fails_everything():
         ("reachable_from_internet", False),
         ("cvss_score", 9.8),
         ("prior_exposure_count", 0),
+        ("affected", "not_affected"),
+        ("exposure", "none"),
+        ("duplicate_of", None),
     ],
 )
 def test_each_wrong_answer_fails(field, wrong):
@@ -91,7 +99,7 @@ def test_bounds_and_mitre():
 def test_every_alert_has_complete_expected_answers():
     alerts = load_alerts(CATEGORIES)
     expected = load_expected()
-    assert len(alerts) == 30
+    assert len(alerts) == 52
     assert {a["alert_id"] for a in alerts} == set(expected)
     for answers in expected.values():
         assert {*EXACT_FIELDS, "data_gaps"} <= set(answers)
@@ -113,4 +121,9 @@ def test_summary_counts():
     assert summary["fully_correct"] == {"passed": 1, "total": 2}
     assert summary["checks"]["severity"] == {"passed": 1, "total": 2}
     assert summary["checks"]["cvss_score"] == {"passed": 2, "total": 2}
-    assert summary["scanner_severity_baseline"] == {"passed": 0, "total": 2}
+    assert summary["scanner_severity_baseline"] == {
+        "correct": 0,
+        "too_low": 2,
+        "too_high": 0,
+        "total": 2,
+    }
