@@ -1,5 +1,6 @@
 """MCP server — NVD CVE lookup with EPSS enrichment."""
 
+import asyncio
 import os
 import logging
 from typing import Any
@@ -48,6 +49,27 @@ def select_cvss(metrics: dict) -> tuple[float | None, str | None, str | None]:
     return None, None, None
 
 
+# NVD often times out, and uses 403 as well as 429 for rate limiting
+RETRY_STATUSES = {403, 429, 500, 502, 503, 504}
+RETRY_DELAYS = [2, 6]  # seconds
+
+
+async def _get_with_retry(client: httpx.AsyncClient, url: str, **kwargs):
+    """GET that retries temporary failures, then raises the last one."""
+    for delay in [*RETRY_DELAYS, None]:
+        try:
+            response = await client.get(url, **kwargs)
+            response.raise_for_status()
+            return response
+        except httpx.HTTPStatusError as e:
+            if delay is None or e.response.status_code not in RETRY_STATUSES:
+                raise
+        except httpx.RequestError:
+            if delay is None:
+                raise
+        await asyncio.sleep(delay)
+
+
 class CVELookupInput(BaseModel):
     cve_id: str
 
@@ -70,17 +92,14 @@ async def get_cve_details(cve_id: str) -> dict[str, Any]:
     async with httpx.AsyncClient(timeout=15.0) as client:
         # NVD lookup
         try:
-            nvd_resp = await client.get(
-                NVD_BASE,
-                params={"cveId": cve_id},
-                headers=headers,
+            nvd_resp = await _get_with_retry(
+                client, NVD_BASE, params={"cveId": cve_id}, headers=headers
             )
-            nvd_resp.raise_for_status()
         except httpx.HTTPStatusError as e:
             logger.error("NVD API error for %s: %s", cve_id, e.response.status_code)
             return {"error": f"NVD API returned {e.response.status_code}"}
         except httpx.RequestError as e:
-            logger.error("NVD network error: %s", e)
+            logger.error("NVD network error: %r", e)
             return {"error": "NVD API unreachable"}
 
         nvd_data = nvd_resp.json()

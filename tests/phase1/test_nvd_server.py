@@ -1,8 +1,10 @@
 """Test NVD MCP server — mocked HTTP to avoid hitting real API in CI."""
 
+import httpx
 import pytest
 from unittest.mock import AsyncMock, patch
 
+from mcp_servers.nvd import server
 from mcp_servers.nvd.server import get_cve_details, select_cvss
 
 
@@ -77,3 +79,30 @@ def _metric(score, kind="Primary"):
 )
 def test_select_cvss(metrics, expected):
     assert select_cvss(metrics)[:2] == expected
+
+
+NVD_REQUEST = httpx.Request("GET", server.NVD_BASE)
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        httpx.ReadTimeout("", request=NVD_REQUEST),
+        httpx.Response(403, request=NVD_REQUEST),
+    ],
+)
+async def test_temporary_nvd_failure_is_retried(monkeypatch, failure):
+    monkeypatch.setattr(server, "RETRY_DELAYS", [0, 0])
+    empty = httpx.Response(200, json={"vulnerabilities": []}, request=NVD_REQUEST)
+    with patch("httpx.AsyncClient.get", side_effect=[failure, empty]):
+        result = await get_cve_details("CVE-2099-99999")
+    assert result == {"error": "CVE-2099-99999 not found in NVD"}
+
+
+async def test_lasting_nvd_failure_is_reported(monkeypatch):
+    monkeypatch.setattr(server, "RETRY_DELAYS", [0, 0])
+    failure = httpx.Response(503, request=NVD_REQUEST)
+    with patch("httpx.AsyncClient.get", return_value=failure) as get:
+        result = await get_cve_details("CVE-2021-44228")
+    assert result == {"error": "NVD API returned 503"}
+    assert get.call_count == 3
