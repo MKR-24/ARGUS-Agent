@@ -171,7 +171,7 @@ Alert descriptions are untrusted text. Only the analyst's note sends them to a m
 - **A note that contradicts the report is dropped**, for example if it claims another severity or names a CVE that isn't in the report.
 - **The API rejects obvious injection phrases** such as "ignore previous instructions".
 
-A note could still be misleading in ways these checks don't catch. To test the note against the 10 adversarial alerts with the real model, run `uv run python -m benchmark.notes`. No results are published yet. The main benchmark doesn't call the model, and the screenshot path isn't covered by either.
+A note could still be misleading in ways these checks don't catch. To test the note against the 10 adversarial alerts with the real model, run `uv run python -m benchmark.notes`. The note has only been tested with simulated replies so far, not with the real model. The main benchmark doesn't call the model, and the screenshot path isn't covered by either.
 
 ---
 
