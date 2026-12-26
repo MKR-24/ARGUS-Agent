@@ -11,7 +11,8 @@ backgroundColor = "#eef1f6"
 secondaryBackgroundColor = "#ffffff"
 textColor = "#1a2040"
 linkColor = "#4338a0"
-borderColor = "#c6cddc"
+# Dark enough to see the edges of form fields (3:1 on white and on the background)
+borderColor = "#7a85a2"
 codeTextColor = "#1a2040"
 codeBackgroundColor = "#ffffff"
 

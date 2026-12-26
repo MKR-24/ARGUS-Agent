@@ -40,7 +40,7 @@ def test_without_the_attack_graph_nothing_is_closed_or_rated_lower():
 def test_queue_starts_with_exploited_criticals_and_ends_with_closable_alerts():
     entries = triage.sort_entries(DEMO["normal"]["entries"])
     assert triage.action(entries[0]["report"]) == "now"
-    assert "Exploited" in triage.tags(entries[0]["report"])
+    assert triage.ATTACKED in triage.tags(entries[0]["report"])
     assert triage.action(entries[-1]["report"]) == "close"
 
 
@@ -54,8 +54,9 @@ def test_ticket_has_the_reason_and_what_is_unknown():
 @pytest.fixture
 def app(monkeypatch):
     monkeypatch.setenv("ARGUS_API_URL", "http://127.0.0.1:9")  # nothing listens
-    # The component registers on import, and every test has its own registry
-    monkeypatch.delitem(sys.modules, "alert_list", raising=False)
+    # The components register on import, and every test has its own registry
+    for module in ("alert_list", "phone"):
+        monkeypatch.delitem(sys.modules, module, raising=False)
     return AppTest.from_file(str(ROOT / "frontend/app.py"), default_timeout=20).run()
 
 
@@ -97,3 +98,56 @@ def test_same_cve_lists_each_service_once():
     entry = next(e for e in entries if e["alert"]["alert_id"] == "TRI-002")
     others = triage.elsewhere(entry, entries)
     assert [o["report"]["service_id"] for o in others] == ["user-svc"]
+
+
+def test_search_needs_every_word():
+    entries = DEMO["normal"]["entries"]
+    found = [e for e in entries if triage.matches(e, "log4j payments")]
+    assert {e["report"]["service_id"] for e in found} == {"payment-svc"}
+    assert len(found) == 2
+
+
+def test_finished_alerts_are_counted_and_the_next_one_opens(app):
+    app.switch_page("app_pages/alerts.py").run()
+    first = app.session_state["selected"]
+    next(b for b in app.button if b.label == "Mark as handled").click().run()
+    assert not app.exception
+    assert app.title[0].value.startswith("31 alerts: 7 to act on now")
+    assert app.session_state["selected"] != first
+
+
+def test_a_link_opens_its_alert(app):
+    app.switch_page("app_pages/alerts.py")
+    app.query_params["alert"] = "TRI-002"
+    app.run()
+    assert not app.exception
+    assert app.session_state["selected"] == "TRI-002"
+
+
+def test_a_search_without_results_offers_a_way_back(app):
+    app.switch_page("app_pages/alerts.py").run()
+    app.text_input(key="search").set_value("nothing like this").run()
+    assert not app.exception
+    next(b for b in app.button if b.label == "Show all alerts").click().run()
+    assert app.session_state["selected"]
+
+
+def test_queue_settings_survive_another_page(app):
+    app.switch_page("app_pages/alerts.py").run()
+    app.toggle(key="offline").set_value(True).run()
+    app.switch_page("app_pages/rules.py").run()
+    app.switch_page("app_pages/alerts.py").run()
+    assert app.toggle(key="offline").value is True
+
+
+def test_known_blocker_is_shown_with_the_verdict():
+    import report_view
+
+    report = next(
+        e["report"]
+        for e in DEMO["normal"]["entries"]
+        if e["alert"]["alert_id"] == "REAL-001"
+    )
+    html = report_view._known(report, DEMO["normal"]["recorded_at"])
+    assert "Already open for" in html
+    assert "blocked by a vendor library" in html

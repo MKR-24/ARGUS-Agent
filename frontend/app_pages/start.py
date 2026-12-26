@@ -3,6 +3,7 @@
 import streamlit as st
 from alert_list import alert_list
 from argus_api import api_is_up
+from keep import forget
 from triage import load_demo
 
 SETUP_GUIDE = "https://github.com/MKR-24/ARGUS-Agent#quick-start"
@@ -13,7 +14,11 @@ SAMPLE = ["REAL-001", "TRI-002", "REAL-004", "REAL-008"]
 def pick() -> None:
     st.session_state.selected = st.session_state.preview.picked
     st.session_state.open_queue = True
+    forget("offline", "filter", "search")  # they could hide or change the alert
 
+
+# Coming back to the queue with an address must not count as following a link
+st.session_state.pop("address", None)
 
 # Pages can't be switched inside a callback
 if st.session_state.pop("open_queue", False):

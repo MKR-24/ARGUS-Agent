@@ -1,6 +1,7 @@
 """One report, in the order an analyst reads it: verdict, reason, steps, evidence."""
 
 import json
+from collections.abc import Callable
 from html import escape
 
 import streamlit as st
@@ -31,7 +32,12 @@ STYLES = """
 .ar-steps h3::before { content: counter(step) ". "; }
 .ar-steps p { margin: 0; line-height: 1.55; color: #505a78; }
 .st-key-report, .st-key-live_report { background: #fff; padding: 20px 24px !important; }
-.st-key-report { scroll-margin-top: 4.5rem; }
+.st-key-report, .st-key-live_status, .st-key-live_report { scroll-margin-top: 4.5rem; }
+.st-key-report, .st-key-live_report { border-color: #c6cddc !important; }
+.st-key-report:focus { outline: none; }
+.st-key-report:focus-visible { outline: 2px solid #4338a0; }
+/* Streamlit draws an off switch too faintly to see its shape */
+[data-testid="stCheckbox"] label:not(:has(input:checked)) > div:first-of-type { box-shadow: 0 0 0 1px #6b7694; border-radius: 99px; }
 .ar { overflow-wrap: anywhere; line-height: 1.5; }
 .ar h2 { margin: 14px 0 4px; padding: 0; font-size: 1.375rem; line-height: 1.3; }
 .ar h3 { margin: 22px 0 6px; padding: 0; font-size: 1rem; }
@@ -44,6 +50,9 @@ STYLES = """
 .ar .ar-why { margin-top: 14px; padding-left: 14px; border-left: 4px solid; }
 .ar ol { margin: 0; padding-left: 1.3rem; }
 .ar ol li { margin: 0 0 4px; }
+.ar .first { margin-top: 4px; }
+.ar-known { margin-top: 16px; padding: 10px 14px; border-radius: 4px; background: #e6eaf3; }
+.ar .ar-known h3 { margin: 0 0 2px; }
 .ar-gaps { margin-top: 18px; padding: 10px 14px; border-radius: 4px; background: #fdf0c8; }
 .ar .ar-gaps h3 { margin-top: 0; }
 .ar-gaps ul { margin: 0; padding-left: 1.2rem; }
@@ -52,13 +61,15 @@ STYLES = """
 .ar dt { font-weight: 400; color: #505a78; }
 .ar dd { margin: 0; }
 .ar dd small { display: block; font-size: 0.875rem; color: #505a78; }
+/* Touch screens have no hover to reveal the copy button */
+[data-testid="stCodeCopyButton"], [data-testid="stCode"] [data-testid="stElementToolbar"] { opacity: 1 !important; }
 .ar-path { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; margin-top: 6px; }
 .ar-path span { padding: 1px 6px; border: 1px solid #8791ac; border-radius: 3px; font-size: 0.875rem; }
 .ar-path span + span { margin-left: 12px; position: relative; }
 .ar-path span + span::before { content: ""; position: absolute; right: 100%; top: 50%; width: 13px; border-top: 1px solid #8791ac; }
 .ar-path span:last-child { border-color: #1a2040; background: #1a2040; color: #fff; }
-.ar details { margin-top: 14px; }
-.ar summary { cursor: pointer; font-weight: 600; }
+.ar details { margin-top: 6px; }
+.ar summary { padding: 6px 0; cursor: pointer; font-weight: 600; }
 .ar summary:focus-visible { outline: 2px solid #4338a0; outline-offset: 2px; }
 .ar details ul { margin: 6px 0 0; padding-left: 1.2rem; }
 .ar-table { width: 100%; max-width: 900px; border-collapse: collapse; background: #fff; }
@@ -149,7 +160,10 @@ def _exposure(report: dict) -> str:
 
 
 def _exploited(report: dict) -> str:
-    epss = f"EPSS: {epss_text(report['epss_score'])} chance of exploitation in 30 days"
+    score = report["epss_score"]
+    epss = f"EPSS: {epss_text(score)}"
+    if score is not None:
+        epss += " chance of attacks anywhere in 30 days"
     since = report["known_exploited_since"]
     if since:
         url = (
@@ -161,7 +175,7 @@ def _exploited(report: dict) -> str:
         answer = "Unknown"
     else:
         answer = "Not on CISA's list, which doesn't rule it out"
-    return _fact("Exploited?", answer, epss)
+    return _fact("CVE used in attacks?", answer, epss)
 
 
 def _history(report: dict, on: str) -> str:
@@ -271,28 +285,59 @@ def _more(report: dict) -> str:
     return html
 
 
-def show_report(alert: dict, report: dict, on: str) -> None:
-    """on: when the investigation ran, for the age of open findings."""
-    steps = "".join(f"<li>{escape(step)}</li>" for step in report["remediation"])
-    gaps = ""
-    if report["data_gaps"]:
-        items = "".join(f"<li>{escape(gap)}</li>" for gap in report["data_gaps"])
-        gaps = f'<div class="ar-gaps"><h3>What ARGUS couldn’t check</h3><ul>{items}</ul></div>'
-    st.html(
-        f'<div class="ar">{_verdict(alert, report)}{gaps}'
-        f"<h3>What to do</h3><ol>{steps}</ol>"
-        f"{_note(report)}{_screenshots(report)}"
-        f"{_evidence(report, on)}{_more(report)}</div>"
+def _known(report: dict, on: str) -> str:
+    """What someone wrote about this finding before, if it still matters."""
+    record = report.get("prior_record") or {}
+    if report["affected"] == "not_affected" or not record.get("note"):
+        return ""
+    title = {
+        "open": f"Already open for {days_open(report, on)} days",
+        "fixed": "Marked as fixed before",
+        "accepted_risk": "The risk was accepted before",
+        "false_positive": "Closed as a false positive before",
+    }[record["status"]]
+    return (
+        f'<div class="ar-known"><h3>{title}</h3><p>{escape(record["note"])} '
+        f'<span class="quiet">({escape(record["id"])}, {day(record["date"])})</span>'
+        "</p></div>"
     )
 
 
-def show_exports(alert: dict, report: dict) -> None:
-    with st.expander("Copy as ticket"):
-        st.code(ticket(alert, report), language=None, wrap_lines=True)
-        st.download_button(
-            "Download the full report (JSON)",
-            json.dumps(report, indent=2),
-            file_name=f"{alert['alert_id']}.json",
-            mime="application/json",
-            on_click="ignore",
+def show_report(
+    alert: dict,
+    report: dict,
+    on: str,
+    buttons: Callable[[], None] | None = None,
+) -> None:
+    """
+    on: when the investigation ran, for the age of open findings.
+    buttons: draws more buttons beside "Copy as ticket".
+    """
+    gaps = ""
+    if report["data_gaps"]:
+        items = "".join(f"<li>{escape(gap)}</li>" for gap in report["data_gaps"])
+        gaps = (
+            '<div class="ar-gaps"><h3>What ARGUS couldn’t check</h3>'
+            f"<ul>{items}</ul></div>"
         )
+    st.html(
+        f'<div class="ar">{_verdict(alert, report)}{_known(report, on)}{gaps}</div>'
+    )
+    with st.container(horizontal=True):
+        if buttons:
+            buttons()
+        with st.popover("Copy as ticket"):
+            st.code(ticket(alert, report), language=None, wrap_lines=True, height=260)
+            st.download_button(
+                "Download the full report (JSON)",
+                json.dumps(report, indent=2),
+                file_name=f"{alert['alert_id']}.json",
+                mime="application/json",
+                on_click="ignore",
+            )
+    steps = "".join(f"<li>{escape(step)}</li>" for step in report["remediation"])
+    st.html(
+        f'<div class="ar"><h3 class="first">What to do</h3><ol>{steps}</ol>'
+        f"{_note(report)}{_screenshots(report)}"
+        f"{_evidence(report, on)}{_more(report)}</div>"
+    )

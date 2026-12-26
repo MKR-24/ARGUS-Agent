@@ -13,7 +13,7 @@ The web page includes 32 recorded investigations, so it works without Docker or 
 uv run streamlit run frontend/app.py
 ```
 
-**Attack graph offline** shows the same alerts investigated with Neo4j stopped. ARGUS then closes nothing, because it can't check installed versions.
+The switch above the queue shows the same alerts investigated with Neo4j stopped. ARGUS then closes nothing, because it can't check installed versions. Alerts you mark as done are kept only until you reload the page.
 
 ---
 

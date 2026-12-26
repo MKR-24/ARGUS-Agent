@@ -24,6 +24,9 @@ COLORS = {
 }
 SCANNERS = {"trivy": "Trivy", "grype": "Grype", "checkov": "Checkov", "snyk": "Snyk"}
 
+# Says that the CVE is used in attacks somewhere, not that this service was attacked
+ATTACKED = "CVE used in attacks"
+
 ACTIONS = {
     "now": ("Act now", "Rated critical"),
     "next": ("Fix next", "Rated high, medium or low"),
@@ -77,7 +80,7 @@ def tags(report: dict) -> list[str]:
     if report["affected"] == "not_affected":
         return found
     if report["known_exploited_since"]:
-        found.append("Exploited")
+        found.append(ATTACKED)
     if report["duplicate_of"]:
         found.append(f"Open as {report['duplicate_of']}")
     elif report["prior_status"] == "fixed":
@@ -120,6 +123,30 @@ def elsewhere(entry: dict, entries: list[dict]) -> list[dict]:
     return list(found.values())
 
 
+def matches(entry: dict, text: str) -> bool:
+    """Every word has to appear somewhere in the alert."""
+    report = entry["report"]
+    fields = [
+        report["service_id"],
+        report["cve_id"],
+        report["component"],
+        report["installed_version"],
+        report["owner"],
+        report["duplicate_of"],
+        entry["alert"]["description"],
+        entry["alert"]["scanner"],
+    ]
+    haystack = " ".join(str(field) for field in fields if field).lower()
+    return all(word in haystack for word in text.lower().split())
+
+
+def next_open(entries: list[dict], done: set[str], after: str) -> str | None:
+    """The alert to show once this one is done: the next open one, or the first."""
+    ids = [e["alert"]["alert_id"] for e in entries]
+    start = ids.index(after) + 1 if after in ids else 0
+    return next((i for i in ids[start:] + ids[:start] if i not in done), None)
+
+
 def epss_text(epss: float | None) -> str:
     """EPSS is a probability, so never round it to 0% or 100%."""
     if epss is None:
@@ -158,11 +185,18 @@ def ticket(alert: dict, report: dict) -> str:
         lines.append(f"Installed: {report['component']} {report['installed_version']}")
     if report["known_exploited_since"]:
         lines.append(
-            f"Exploited, on CISA's list since {report['known_exploited_since']}"
+            f"CVE used in attacks, on CISA's list since "
+            f"{report['known_exploited_since']}"
         )
     if report["cvss_score"] is not None:
         lines.append(
             f"CVSS {report['cvss_score']}, EPSS {epss_text(report['epss_score'])}"
+        )
+    record = report.get("prior_record") or {}
+    if record.get("note") and report["affected"] != "not_affected":
+        lines.append(
+            f"Earlier finding: {record['id']}, {record['status'].replace('_', ' ')}, "
+            f"{record['date']}. {record['note']}"
         )
     lines += ["", "Next steps:"]
     lines += [f"{i}. {step}" for i, step in enumerate(report["remediation"], 1)]
