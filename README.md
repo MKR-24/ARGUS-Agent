@@ -3,6 +3,16 @@
 > Investigates security alerts by combining CVE data, an attack graph and scan history into one report.  
 > Built on LangGraph and MCP, with Claude to explain the result. Evaluated on a 52-alert benchmark.
 
+![The alert queue: every alert has a scale from Info to Critical with the scanner's rating and the ARGUS rating, and the selected alert shows its verdict, reason and next steps](docs/queue.png)
+
+The web page opens with 32 recorded investigations, so it works without Docker or API keys:
+
+```bash
+uv run streamlit run frontend/app.py
+```
+
+**Attack graph offline** shows the same alerts investigated with Neo4j stopped. ARGUS then closes nothing, because it can't check installed versions.
+
 ---
 
 ## Benchmark results
@@ -64,7 +74,7 @@ Supervisor Agent (LangGraph)
             ↓
       Analyst Note           → Claude explains the finished report (optional)
             ↓
-      Incident Report (v2.3)
+      Incident Report (v2.4)
 ```
 
 The agents run in a fixed order, and severity is always set by rules. Claude is used in two places: to read screenshots, if an alert has any, and to write a short note that explains the finished report. The note can't change the report. Without an Anthropic API key, everything except these two steps works.
@@ -102,6 +112,7 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
   "epss_score": 0.99999,
   "severity": "CRITICAL",
   "severity_source": "cvss",
+  "severity_reason": "CVSS is 9.0 or higher, and the service is directly reachable from the internet.",
   "affected": "affected",
   "component": "Log4j",
   "installed_version": "2.14.1",
@@ -115,6 +126,16 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
   "owner": "identity",
   "criticality": "high",
   "prior_status": "open",
+  "prior_record": {
+    "id": "scan-024",
+    "service": "user-svc",
+    "cve": "CVE-2021-44228",
+    "severity": "CRITICAL",
+    "scanner": "trivy",
+    "date": "2025-11-03",
+    "status": "open",
+    "note": "Upgrade blocked by a vendor library that needs Log4j 2.14"
+  },
   "duplicate_of": "scan-024",
   "confidence": {
     "cve_data": 0.9,
@@ -129,15 +150,14 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
   ],
   "remediation": [
     "Add this alert to the open finding scan-024",
-    "Immediately restrict network access to the affected service",
-    "Upgrade Log4j 2.14.1 to 2.15.0 or later",
-    "Prefer Apache Log4j2 2.17.1 or later, which also fixes the follow-up CVEs",
-    "Apply WAF rules blocking JNDI lookup patterns: ${jndi:...}",
-    "Audit all Java services for Log4j2 dependency",
-    "Escalate to security team and initiate incident response procedure"
+    "Escalate to the identity team now",
+    "Check the service's logs for signs of exploitation. If you find any, start incident response",
+    "Limit access to the service until it is fixed, if possible",
+    "Upgrade Log4j 2.14.1 to 2.17.1 or later, which also fixes the follow-up CVEs",
+    "If the upgrade has to wait, remove the JndiLookup class from log4j-core. WAF rules for ${jndi:...} help but can be bypassed"
   ],
   "mean_time_to_investigate_seconds": 6.7,
-  "report_version": "2.3"
+  "report_version": "2.4"
 }
 ```
 
@@ -221,7 +241,22 @@ Don't add `--reload` on Windows. It makes uvicorn use an event loop that can't s
 uv run streamlit run frontend/app.py --server.port 8501
 ```
 
-Open http://localhost:8501
+Open http://localhost:8501 and choose **Investigate**. If the API runs elsewhere, set `ARGUS_API_URL`.
+
+---
+
+## Host the demo
+
+The alert queue needs no other services, so the page can run on [Streamlit Community Cloud](https://share.streamlit.io): choose this repository, branch `main` and the file `frontend/app.py`. No secrets are needed. Visitors see the recorded queue and the rating rules. Live investigations need a local installation.
+
+To record the queue again, with the databases running and seeded:
+
+```bash
+uv run python -m scripts.record_demo
+docker compose stop neo4j
+uv run python -m scripts.record_demo graph_offline
+docker compose start neo4j
+```
 
 ---
 
@@ -256,7 +291,7 @@ uv run pytest tests/ -v
 uv run pytest tests/phase1/ -v   # MCP server tests
 uv run pytest tests/phase3/ -v   # confidence + MITRE tests
 uv run pytest tests/phase4/ -v   # benchmark scoring tests
-uv run pytest tests/phase5/ -v   # VLM injection detection tests
+uv run pytest tests/phase5/ -v   # screenshots, analyst's note and web page tests
 ```
 
 ---
@@ -267,10 +302,10 @@ uv run pytest tests/phase5/ -v   # VLM injection detection tests
 agent/          LangGraph workflow (5 lookup agents, aggregator, MITRE tagger, analyst's note)
 api/            FastAPI alert ingestion + SSE streaming
 mcp_servers/    MCP tool servers (NVD, Neo4j, Qdrant, Vision)
-frontend/       Streamlit demo UI
+frontend/       Streamlit web page and the recorded alert queue
 benchmark/      52 alerts, expected answers and scoring
 data/           Synthetic attack graph + scan history seed
-scripts/        Infrastructure utilities
+scripts/        Seeding, health check, demo recording
 tests/          Phase-by-phase test suite
 ```
 

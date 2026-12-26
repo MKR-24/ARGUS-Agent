@@ -31,7 +31,7 @@ def scanner_severity(severity_raw: str | None) -> Severity:
     return SCANNER_SEVERITIES.get((severity_raw or "").strip().upper(), Severity.medium)
 
 
-def calculate_severity(
+def rate_severity(
     cvss: float | None,
     epss: float | None = None,
     exposure: str | None = None,
@@ -39,9 +39,9 @@ def calculate_severity(
     known_exploited: bool = False,
     affected: str | None = None,
     criticality: str | None = None,
-) -> Severity:
+) -> tuple[Severity, str]:
     """
-    Rate a finding.
+    Rate a finding, and say in one sentence which rule decided.
 
     Only positive evidence lowers a rating: an installed version outside every
     affected range. A failed lookup must not make a finding look safer, so
@@ -49,25 +49,62 @@ def calculate_severity(
     counts as direct. A missing EPSS score is only reported, in data_gaps.
     """
     if affected == "not_affected":
-        return Severity.informational
+        return (
+            Severity.informational,
+            "The installed version is outside every affected range.",
+        )
     if cvss is None:
         severity = scanner_severity(severity_raw)
-        if known_exploited and severity != Severity.critical:
-            return Severity.high
-        return severity
+        if known_exploited and severity not in (Severity.critical, Severity.high):
+            return (
+                Severity.high,
+                "There is no CVSS score, but CISA lists it as exploited.",
+            )
+        return severity, "There is no CVSS score, so the scanner's rating stands."
 
     # Reaching a service through another one takes a second exploit. That still
     # counts as exposed when the service is one the business depends on.
     exposed = exposure in ("direct", None) or (
         exposure == "indirect" and criticality == "high"
     )
-    if exposed and (cvss >= 9.0 or (known_exploited and cvss >= 7.0)):
-        return Severity.critical
-    if cvss >= 7.0 or known_exploited or (exposed and (epss or 0) > 0.3):
-        return Severity.high
-    if cvss >= 4.0 or exposure != "none":
-        return Severity.medium
-    return Severity.low
+    where = {
+        "direct": "the service is directly reachable from the internet",
+        "indirect": "the service is reachable through another one"
+        + (" and highly critical" if exposed else " and not highly critical"),
+        "none": "the internet can't reach the service",
+        None: "reachability is unknown and counts as exposed",
+    }[exposure]
+    if exposed and cvss >= 9.0:
+        return Severity.critical, f"CVSS is 9.0 or higher, and {where}."
+    if exposed and known_exploited and cvss >= 7.0:
+        return (
+            Severity.critical,
+            f"CVSS is 7.0 or higher, CISA lists it as exploited, and {where}.",
+        )
+    if cvss >= 7.0:
+        if exposed:
+            return (
+                Severity.high,
+                "CVSS is between 7.0 and 9.0, and CISA doesn't list it as exploited.",
+            )
+        return Severity.high, f"CVSS is 7.0 or higher, but {where}."
+    if known_exploited:
+        return Severity.high, "CVSS is below 7.0, but CISA lists it as exploited."
+    if exposed and (epss or 0) > 0.3:
+        return (
+            Severity.high,
+            f"CVSS is below 7.0, but EPSS is above 30%, and {where}.",
+        )
+    if cvss >= 4.0:
+        return Severity.medium, "CVSS is between 4.0 and 7.0."
+    if exposure != "none":
+        return Severity.medium, f"CVSS is below 4.0, but {where}."
+    return Severity.low, f"CVSS is below 4.0, and {where}."
+
+
+def calculate_severity(*args, **kwargs) -> Severity:
+    """The rating alone. See rate_severity."""
+    return rate_severity(*args, **kwargs)[0]
 
 
 def calculate_confidence(
@@ -100,46 +137,66 @@ def generate_remediation(
     description: str | None,
     version: dict | None = None,
     duplicate_of: str | None = None,
+    prior_status: str | None = None,
+    known_exploited: bool = False,
+    owner: str | None = None,
 ) -> list[str]:
+    """What to do, in the order an analyst would do it."""
     version = version or {}
-    component = f"{version.get('component')} {version.get('installed_version')}"
+    installed = f"{version.get('component')} {version.get('installed_version')}"
     if version.get("status") == "not_affected":
         return [
-            f"Confirm that {component} is the version running, then close the "
+            f"Confirm that {installed} is the version running, then close the "
             "alert as not affected"
         ]
 
     steps = []
-    desc = (description or "").lower()
+    team = f"the {owner} team" if owner else "the service's owner"
 
+    if version.get("status") == "unknown":
+        steps.append(
+            "Find out whether the service runs the affected software, and in which "
+            "version. If it doesn't, close the alert"
+        )
     if duplicate_of:
         steps.append(f"Add this alert to the open finding {duplicate_of}")
-    if exposure == "direct":
-        steps.append("Immediately restrict network access to the affected service")
-    if version.get("fixed_version"):
-        steps.append(f"Upgrade {component} to {version['fixed_version']} or later")
-
-    if "log4j" in desc or "log4shell" in desc or cve_id == "CVE-2021-44228":
-        steps.extend(
-            [
-                "Prefer Apache Log4j2 2.17.1 or later, which also fixes the "
-                "follow-up CVEs",
-                "Apply WAF rules blocking JNDI lookup patterns: ${jndi:...}",
-                "Audit all Java services for Log4j2 dependency",
-            ]
-        )
-    elif "postgres" in desc:
-        steps.append("Audit database user privileges and revoke unnecessary grants")
-    if not cve_id:
-        steps.append("Correct the reported misconfiguration and rescan")
-    elif not version.get("fixed_version"):
-        steps.append("Apply vendor security patch for the affected component")
-
-    if severity in (Severity.critical, Severity.high):
+    if severity == Severity.critical:
+        steps.append(f"Escalate to {team} now")
+    else:
+        steps.append(f"Assign it to {team}")
+    # A vulnerability is not an incident until something shows it was used
+    if known_exploited and exposure != "none":
         steps.append(
-            "Escalate to security team and initiate incident response procedure"
+            "Check the service's logs for signs of exploitation. If you find any, "
+            "start incident response"
         )
+    if severity == Severity.critical and exposure in ("direct", None):
+        steps.append("Limit access to the service until it is fixed, if possible")
 
+    if cve_id in ("CVE-2021-44228", "CVE-2021-45046"):
+        component = installed if version.get("component") else "Log4j"
+        steps += [
+            f"Upgrade {component} to 2.17.1 or later, which also fixes the "
+            "follow-up CVEs",
+            "If the upgrade has to wait, remove the JndiLookup class from "
+            "log4j-core. WAF rules for ${jndi:...} help but can be bypassed",
+        ]
+    elif version.get("fixed_version"):
+        steps.append(f"Upgrade {installed} to {version['fixed_version']} or later")
+    elif cve_id:
+        target = installed if version.get("component") else "the affected software"
+        steps.append(
+            f"Upgrade {target} to the fixed release named in the vendor's advisory"
+        )
+    else:
+        steps.append("Correct the reported misconfiguration and rescan")
+
+    if prior_status == "fixed" and version.get("status") == "affected":
+        steps.append("Find out why the earlier fix didn't last")
+    elif prior_status == "accepted_risk":
+        steps.append("Review the earlier risk acceptance: does its reason still hold?")
+    if "postgres" in (description or "").lower():
+        steps.append("Audit database user privileges and revoke unnecessary grants")
     return steps
 
 
@@ -226,8 +283,10 @@ def write_summary(report: IncidentReport, severity_raw: str) -> str:
     )
     if report.duplicate_of:
         parts.append(f"Already open as {report.duplicate_of}.")
-    elif report.prior_status == "fixed" and report.affected != "not_affected":
+    elif report.prior_status == "fixed" and report.affected == "affected":
         parts.append("It was marked as fixed before and has come back.")
+    elif report.prior_status == "fixed" and report.affected == "unknown":
+        parts.append("It was marked as fixed before.")
     elif report.prior_status == "accepted_risk":
         parts.append("The risk was accepted earlier: check that this still holds.")
     elif report.prior_status == "false_positive":
@@ -259,7 +318,7 @@ async def aggregator_node(state: AgentState) -> Command:
     exposure = graph.get("exposure")  # None when unknown
     affected = version.get("status")
     duplicate_of = latest.get("id") if history.get("prior_status") == "open" else None
-    severity = calculate_severity(
+    severity, severity_reason = rate_severity(
         cvss=cve.get("cvss_score"),
         epss=cve.get("epss_score"),
         exposure=exposure,
@@ -296,8 +355,10 @@ async def aggregator_node(state: AgentState) -> Command:
         prior_exposure_count=history.get("total_prior_findings"),
         unresolved_prior=history.get("unresolved"),
         prior_status=history.get("prior_status"),
+        prior_record=history.get("latest_record"),
         duplicate_of=duplicate_of,
         severity=severity,
+        severity_reason=severity_reason,
         severity_source=severity_source,
         data_gaps=find_data_gaps(
             state.get("cve_id"), cve, graph, version, history, visual
@@ -309,6 +370,9 @@ async def aggregator_node(state: AgentState) -> Command:
             description=cve.get("description"),
             version=version,
             duplicate_of=duplicate_of,
+            prior_status=history.get("prior_status"),
+            known_exploited=bool(cve.get("known_exploited_since")),
+            owner=service.get("owner"),
         ),
         confidence=confidence,
     )

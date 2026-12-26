@@ -77,3 +77,15 @@ def test_one_affected_component_is_enough():
     ranges = [entry(end_excluding="2.15.0")]
     result = check_service([component("2.17.1"), component("2.14.1")], ranges)
     assert result["installed_version"] == "2.14.1"
+
+
+def test_a_version_nvd_lists_as_affected_is_no_fix():
+    # CVE-2023-38408: everything before 9.3, plus 9.3 and 9.3p1
+    ranges = [
+        entry(end_excluding="9.3"),
+        entry(version="9.3", update="-"),
+        entry(version="9.3", update="p1"),
+    ]
+    result = check_component(component("9.2p1"), ranges)
+    assert result["status"] == "affected"
+    assert result["fixed_version"] is None

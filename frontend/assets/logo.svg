@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 36" role="img" aria-label="ARGUS">
+  <path d="M2 18C8 7 26 7 32 18C26 29 8 29 2 18Z" fill="#1a2040"/>
+  <circle cx="17" cy="18" r="6.5" fill="#eef1f6"/>
+  <circle cx="17" cy="18" r="3.4" fill="#4338a0"/>
+  <g fill="none" stroke="#1a2040" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M42 27L49.500 9L57 27M44.800 21H54.200"/>
+    <path d="M64 27V9H70.500A5 5 0 0 1 70.500 19H64M70.500 19L76 27"/>
+    <path d="M97 12.500A8.600 9 0 1 0 97.500 23V18.500H91.500"/>
+    <path d="M105 9V20A6.300 7 0 0 0 117.600 20V9"/>
+    <path d="M137 12C135 8 126 8 126 13.500C126 19 137.500 17 137.500 22.500C137.500 28.500 127 28.500 125 23.500"/>
+  </g>
+</svg>

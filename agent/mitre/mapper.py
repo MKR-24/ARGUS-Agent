@@ -124,7 +124,7 @@ TECHNIQUE_DB = {
     },
     "T1486": {
         "technique_id": "T1486",
-        "technique_name": "	Data Encrypted for Impact",
+        "technique_name": "Data Encrypted for Impact",
         "tactic": "Impact",
         "url": "https://attack.mitre.org/techniques/T1486",
     },
@@ -234,7 +234,7 @@ MAPPING_RULES = [
     # Windows UAC bypass
     {
         "condition": lambda findings: _mentions(
-            findings, ["uac", "user account control", "windows", "bypass"]
+            findings, ["uac", "user account control"]
         ),
         "techniques": ["T1548.002"],
     },
@@ -277,7 +277,7 @@ MAPPING_RULES = [
     # Data destruction / ransomware
     {
         "condition": lambda findings: _mentions(
-            findings, ["destroy", "wipe", "ransomware", "encrypt", "deletion"]
+            findings, ["destroy", "wipe", "ransomware", "deletion"]
         ),
         "techniques": ["T1485", "T1486"],
     },
