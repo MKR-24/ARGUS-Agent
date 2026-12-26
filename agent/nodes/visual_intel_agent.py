@@ -4,11 +4,10 @@ Runs only when alert contains evidence_images.
 """
 
 import logging
-import sys
 from langgraph.types import Command
-from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from ..state import AgentState
+from ..tools import get_mcp_client
 from .utils import extract_tool_result
 from agent.streaming import get_stream
 
@@ -48,15 +47,7 @@ async def visual_intel_agent_node(state: AgentState) -> Command:
     service_id = state["service_id"]
     alert_context = f"{cve_id} on {service_id}"
 
-    client = MultiServerMCPClient(
-        {
-            "visual_intel": {
-                "command": sys.executable,
-                "args": ["-m", "mcp_servers.visual_intel.server"],
-                "transport": "stdio",
-            }
-        }
-    )
+    client = get_mcp_client("visual_intel")
     try:
         tools = await client.get_tools()
         visual_tool = next(

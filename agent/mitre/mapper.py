@@ -4,6 +4,8 @@ Maps vulnerability characteristics to ATT&CK techniques without external API cal
 Covers the most common techniques seen in CVE-based alerts.
 """
 
+import re
+
 # Technique definitions: id, name, tactic, url
 TECHNIQUE_DB = {
     "T1190": {
@@ -127,6 +129,18 @@ TECHNIQUE_DB = {
         "url": "https://attack.mitre.org/techniques/T1486",
     },
 }
+
+
+def _mentions(findings: dict, keywords: list[str]) -> bool:
+    """
+    True if the CVE description contains a word starting with any keyword.
+    Matching at the start of a word keeps "rce" from matching "resource".
+    """
+    description = findings.get("cve_findings", {}).get("description") or ""
+    pattern = r"\b(?:" + "|".join(map(re.escape, keywords)) + ")"
+    return re.search(pattern, description, re.IGNORECASE) is not None
+
+
 # Mapping rules: CVE keywords/characteristics → technique IDs
 MAPPING_RULES = [
     # Internet-reachable service → Initial Access
@@ -138,31 +152,29 @@ MAPPING_RULES = [
     },
     # Content/parameter injection (XSS, SQLi, SSTI)
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in [
+        "condition": lambda findings: _mentions(
+            findings,
+            [
                 "injection",
                 "xss",
                 "cross-site",
                 "sql injection",
                 "ssti",
                 "template injection",
-            ]
+            ],
         ),
         "techniques": ["T1659"],
     },
     # Generic RCE → Execution
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in [
+        "condition": lambda findings: _mentions(
+            findings,
+            [
                 "remote code execution",
                 "rce",
                 "arbitrary code",
                 "code execution",
-            ]
+            ],
         ),
         "techniques": ["T1059", "T1203"],
     },
@@ -199,52 +211,43 @@ MAPPING_RULES = [
     },
     # Webshell / server component persistence
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in ["webshell", "web shell", "file upload", "arbitrary file"]
+        "condition": lambda findings: _mentions(
+            findings, ["webshell", "web shell", "file upload", "arbitrary file"]
         ),
         "techniques": ["T1505"],
     },
     # Privilege escalation
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in ["privilege escalation", "root", "elevated", "administrator"]
+        "condition": lambda findings: _mentions(
+            findings, ["privilege escalation", "root", "elevated", "administrator"]
         ),
         "techniques": ["T1068"],
     },
     # Linux-specific privesc
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in ["setuid", "setgid", "suid", "sgid", "sudo"]
+        "condition": lambda findings: _mentions(
+            findings, ["setuid", "setgid", "suid", "sgid", "sudo"]
         ),
         "techniques": ["T1548", "T1548.001"],
     },
     # Windows UAC bypass
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in ["uac", "user account control", "windows", "bypass"]
+        "condition": lambda findings: _mentions(
+            findings, ["uac", "user account control", "windows", "bypass"]
         ),
         "techniques": ["T1548.002"],
     },
     # Credential theft
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in [
+        "condition": lambda findings: _mentions(
+            findings,
+            [
                 "credential",
                 "password",
                 "authentication bypass",
                 "auth bypass",
                 "token",
-            ]
+            ],
         ),
         "techniques": ["T1212"],
     },
@@ -257,10 +260,8 @@ MAPPING_RULES = [
     },
     # Log4Shell / JNDI specific → C2 via DNS/HTTP callbacks
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in ["jndi", "ldap", "log4j", "log4shell"]
+        "condition": lambda findings: _mentions(
+            findings, ["jndi", "ldap", "log4j", "log4shell"]
         ),
         "techniques": ["T1190", "T1059", "T1071", "T1071.004"],
     },
@@ -268,22 +269,14 @@ MAPPING_RULES = [
     {
         "condition": lambda findings: (
             findings.get("graph_findings", {}).get("reachable_from_internet")
-            and any(
-                kw
-                in (
-                    findings.get("cve_findings", {}).get("description", "") or ""
-                ).lower()
-                for kw in ["remote code execution", "rce", "deserialization"]
-            )
+            and _mentions(findings, ["remote code execution", "rce", "deserialization"])
         ),
         "techniques": ["T1071", "T1071.001"],
     },
     # Data destruction / ransomware
     {
-        "condition": lambda findings: any(
-            kw
-            in (findings.get("cve_findings", {}).get("description", "") or "").lower()
-            for kw in ["destroy", "wipe", "ransomware", "encrypt", "deletion"]
+        "condition": lambda findings: _mentions(
+            findings, ["destroy", "wipe", "ransomware", "encrypt", "deletion"]
         ),
         "techniques": ["T1485", "T1486"],
     },

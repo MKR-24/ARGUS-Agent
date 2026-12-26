@@ -12,13 +12,40 @@ from agent.streaming import get_stream
 logger = logging.getLogger(__name__)
 
 
+# Severity names used by Trivy, Grype, Checkov and Snyk
+SCANNER_SEVERITIES = {
+    "CRITICAL": Severity.critical,
+    "HIGH": Severity.high,
+    "IMPORTANT": Severity.high,
+    "MEDIUM": Severity.medium,
+    "MODERATE": Severity.medium,
+    "LOW": Severity.low,
+    "NEGLIGIBLE": Severity.informational,
+    "INFO": Severity.informational,
+    "INFORMATIONAL": Severity.informational,
+}
+
+
+def scanner_severity(severity_raw: str | None) -> Severity:
+    """Map the scanner's rating. Unrecognised ratings are MEDIUM, so they get read."""
+    return SCANNER_SEVERITIES.get((severity_raw or "").strip().upper(), Severity.medium)
+
+
 def calculate_severity(
     cvss: float | None,
     epss: float | None,
-    reachable: bool,
+    reachable: bool | None,
+    severity_raw: str | None = None,
 ) -> Severity:
+    """
+    Rate a finding. A failed lookup must not make it look safer: without a CVSS
+    score the scanner's rating stands, and unknown reachability counts as
+    reachable. A missing EPSS score is only reported, in data_gaps.
+    """
     if cvss is None:
-        return Severity.informational
+        return scanner_severity(severity_raw)
+    if reachable is None:
+        reachable = True
     if cvss >= 9.0 and reachable:
         return Severity.critical
     if cvss >= 7.0 or (reachable and (epss or 0) > 0.3):
@@ -51,7 +78,7 @@ def calculate_confidence(
 def generate_remediation(
     cve_id: str | None,
     severity: Severity,
-    reachable: bool,
+    reachable: bool | None,
     description: str | None,
 ) -> list[str]:
     steps = []
@@ -82,9 +109,10 @@ def generate_remediation(
                 "Audit database user privileges and revoke unnecessary grants",
             ]
         )
-
-    if not steps:
+    elif cve_id:
         steps.append("Apply vendor security patch for the affected component")
+    else:
+        steps.append("Correct the reported misconfiguration and rescan")
 
     if severity in (Severity.critical, Severity.high):
         steps.append(
@@ -92,6 +120,30 @@ def generate_remediation(
         )
 
     return steps
+
+
+def find_data_gaps(
+    cve_id: str | None, cve: dict, graph: dict, history: dict, visual: dict
+) -> list[str]:
+    """Say in plain words which lookups the report had to do without."""
+    gaps = []
+    if cve_id and cve.get("cvss_score") is None:
+        reason = cve.get("error") or "NVD has no CVSS score for it"
+        gaps.append(f"CVSS score unavailable ({reason}): using the scanner's severity")
+    elif cve_id and cve.get("epss_score") is None:
+        gaps.append("EPSS score unavailable: exploit probability not considered")
+    if not graph.get("success"):
+        gaps.append(
+            f"Reachability unknown ({graph.get('error', 'no graph data')}): "
+            "treated as internet-reachable"
+        )
+    if not history.get("success"):
+        gaps.append(
+            f"Scan history unavailable ({history.get('error', 'no history data')})"
+        )
+    if visual.get("success") is False:
+        gaps.append(f"Screenshots not analysed ({visual.get('error')})")
+    return gaps
 
 
 async def aggregator_node(state: AgentState) -> Command:
@@ -109,15 +161,17 @@ async def aggregator_node(state: AgentState) -> Command:
     cve = state.get("cve_findings", {})
     graph = state.get("graph_findings", {})
     history = state.get("history_findings", {})
+    visual = state.get("visual_findings", {})
     # reach = state.get("reachability_findings", {})
 
     cvss = cve.get("cvss_score")
     epss = cve.get("epss_score")
-    reachable = graph.get("reachable_from_internet", False)
+    reachable = graph.get("reachable_from_internet")  # None when unknown
     paths = graph.get("attack_paths", [])
     hop_count = graph.get("hop_count")
 
-    severity = calculate_severity(cvss, epss, reachable)
+    severity = calculate_severity(cvss, epss, reachable, state.get("severity_raw"))
+    data_gaps = find_data_gaps(state.get("cve_id"), cve, graph, history, visual)
     confidence = calculate_confidence(cve, graph, history)
 
     remediation = generate_remediation(
@@ -127,31 +181,39 @@ async def aggregator_node(state: AgentState) -> Command:
         description=cve.get("description"),
     )
 
-    summary = (
-        (
-            f"{severity.value}: {state.get('cve_id', 'Unknown CVE')} detected in "
-            f"{state['service_id']}. "
-            f"CVSS {cvss or 'N/A'}, EPSS {f'{epss:.2%}' if epss is not None else 'N/A'} exploit probability. "
-            f"{'Reachable from internet' if reachable else 'Not directly internet-reachable'}. "
-            f"Confidence: {confidence.overall:.0%}."
-        )
-        if cvss
-        else f"Alert investigated. Insufficient CVE data. Confidence: {confidence.overall:.0%}."
+    reachability = {
+        True: "Reachable from internet",
+        False: "Not directly internet-reachable",
+        None: "Internet reachability unknown",
+    }[reachable]
+    cvss_text = (
+        f"CVSS {cvss}"
+        if cvss is not None
+        else f"No CVSS score, severity taken from the scanner ({state.get('severity_raw')})"
     )
-    visual = state.get("visual_findings", {})
+    epss_text = f"{epss:.2%}" if epss is not None else "N/A"
+    summary = (
+        f"{severity.value}: {state.get('cve_id') or 'Finding without a CVE'} detected "
+        f"in {state['service_id']}. "
+        f"{cvss_text}, EPSS {epss_text} exploit probability. "
+        f"{reachability}. Confidence: {confidence.overall:.0%}."
+    )
     report = IncidentReport(
         alert_id=state["alert_id"],
         service_id=state["service_id"],
         cve_id=state.get("cve_id"),
         cvss_score=cvss,
+        cvss_version=cve.get("cvss_version"),
         epss_score=epss,
         cve_description=cve.get("description"),
         reachable_from_internet=reachable,
         attack_paths=paths,
         hop_count=hop_count,
-        prior_exposure_count=history.get("total_prior_findings", 0),
-        unresolved_prior=history.get("unresolved", 0),
+        prior_exposure_count=history.get("total_prior_findings"),
+        unresolved_prior=history.get("unresolved"),
         severity=severity,
+        severity_source="cvss" if cvss is not None else "scanner",
+        data_gaps=data_gaps,
         remediation=remediation,
         summary=summary,
         confidence=confidence,

@@ -134,6 +134,8 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
                     )
                 elif event_type == "agent_complete":
                     trace_lines.append(f"   ✅ {data['message']}")
+                elif event_type == "agent_error":
+                    trace_lines.append(f"   ⚠️ {data['message']}")
                 elif event_type == "hitl_pending":
                     st.warning(
                         f"⚠️ CRITICAL alert requires human approval. "
@@ -176,7 +178,9 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
         )
         m3.metric(
             "Internet Reachable",
-            "Yes" if report.get("reachable_from_internet") else "No",
+            {True: "Yes", False: "No"}.get(
+                report.get("reachable_from_internet"), "Unknown"
+            ),
         )
         m4.metric(
             "Confidence", f"{(report.get('confidence') or {}).get('overall', 0):.0%}"
@@ -184,6 +188,9 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
 
         # Summary
         st.info(report.get("summary", "No summary available"))
+
+        for gap in report.get("data_gaps", []):
+            st.warning(gap)
 
         # Two column layout for details
         left, right = st.columns(2)
@@ -195,6 +202,8 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
                 path_str = " → ".join(paths[0])
                 st.code(path_str)
                 st.caption(f"Hop count: {report.get('hop_count')}")
+            elif report.get("reachable_from_internet") is None:
+                st.caption("Unknown: the attack graph lookup failed")
             else:
                 st.caption("No internet-reachable path found")
 
@@ -203,12 +212,15 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
                 st.write(f"{i}. {step}")
 
             st.subheader("Historical Exposure")
-            st.metric(
-                "Prior findings",
-                report.get("prior_exposure_count", 0),
-                delta=f"{report.get('unresolved_prior', 0)} unresolved",
-                delta_color="inverse",
-            )
+            if report.get("prior_exposure_count") is None:
+                st.caption("Unknown: the scan history lookup failed")
+            else:
+                st.metric(
+                    "Prior findings",
+                    report["prior_exposure_count"],
+                    delta=f"{report.get('unresolved_prior', 0)} unresolved",
+                    delta_color="inverse",
+                )
 
         with right:
             st.subheader("MITRE ATT&CK Techniques")
@@ -242,7 +254,7 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
 
             # Visual findings (if images were uploaded)
             visual = report.get("visual_findings")
-            if visual and not visual.get("skipped"):
+            if visual and visual.get("success"):
                 st.subheader("👁️ Visual Evidence Findings")
                 st.write(f"**Risk signal:** {visual.get('overall_risk_signal')}")
                 st.write(visual.get("analyst_note"))

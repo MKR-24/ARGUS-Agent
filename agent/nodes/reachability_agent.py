@@ -40,7 +40,7 @@ async def reachability_agent_node(state: AgentState) -> Command:
     cve_id = state.get("cve_id")
     graph = state.get("graph_findings", {})
     service_info = graph.get("service_info", {})
-    language = service_info.get("language", "").lower()
+    language = (service_info.get("language") or "").lower()
 
     if not cve_id or not language:
         if stream:

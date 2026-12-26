@@ -43,14 +43,15 @@ async def get_service_info(service_id: str) -> dict[str, Any]:
         record = await res.single()
         if not record:
             return {"error": f"Service '{service_id}' not found"}
-        node = record["S"]
+        node = record["s"]
         return ServiceInfo(
             id=node["id"],
             name=node["name"],
             type=node["type"],
             version=node.get("version"),
+            language=node.get("language"),
             cves=record["cves"],
-        ).model.dump()
+        ).model_dump()
 
 
 @mcp.tool()

@@ -126,6 +126,5 @@ def test_severity_low():
     assert calculate_severity(3.0, 0.01, False) == Severity.low
 
 
-def test_severity_informational_no_cvss():
-    assert calculate_severity(None, None, False) == Severity.informational
-    assert calculate_severity(None, 0.99, True) == Severity.informational
+def test_severity_informational_only_if_scanner_says_so():
+    assert calculate_severity(None, None, False, "INFO") == Severity.informational

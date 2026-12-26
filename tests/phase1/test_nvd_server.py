@@ -3,7 +3,7 @@
 import pytest
 from unittest.mock import AsyncMock, patch
 
-from mcp_servers.nvd.server import get_cve_details
+from mcp_servers.nvd.server import get_cve_details, select_cvss
 
 
 @pytest.mark.asyncio
@@ -46,5 +46,34 @@ async def test_valid_cve_returns_detail():
         result = await get_cve_details("CVE-2021-44228")
 
     assert result["cve_id"] == "CVE-2021-44228"
-    assert result["cvss_v3_score"] == 10.0
+    assert result["cvss_score"] == 10.0
+    assert result["cvss_version"] == "3.1"
     assert result["epss_score"] == pytest.approx(0.97)
+
+
+def _metric(score, kind="Primary"):
+    return {"type": kind, "cvssData": {"baseScore": score, "vectorString": "V"}}
+
+
+@pytest.mark.parametrize(
+    "metrics, expected",
+    [
+        ({"cvssMetricV30": [_metric(9.8)]}, (9.8, "3.0")),
+        ({"cvssMetricV40": [_metric(9.3)]}, (9.3, "4.0")),
+        ({"cvssMetricV2": [_metric(7.5)]}, (7.5, "2.0")),
+        # v3.1 wins over the others
+        (
+            {"cvssMetricV40": [_metric(5.0)], "cvssMetricV31": [_metric(8.1)]},
+            (8.1, "3.1"),
+        ),
+        # NVD's own score wins over the issuer's
+        (
+            {"cvssMetricV31": [_metric(4.0, "Secondary"), _metric(9.1)]},
+            (9.1, "3.1"),
+        ),
+        ({"cvssMetricV31": []}, (None, None)),
+        ({}, (None, None)),
+    ],
+)
+def test_select_cvss(metrics, expected):
+    assert select_cvss(metrics)[:2] == expected
