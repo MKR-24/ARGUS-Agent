@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-26T02:15:01+00:00",
+  "run_at": "2026-12-26T02:45:55+00:00",
   "summary": {
     "total_alerts": 52,
     "errors": 0,
@@ -95,14 +95,14 @@
       "too_high": 18,
       "total": 52
     },
-    "avg_investigation_seconds": 6.69
+    "avg_investigation_seconds": 7.12
   },
   "per_alert": [
     {
       "alert_id": "REAL-001",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.4,
+      "elapsed_seconds": 6.79,
       "error": null,
       "passed": true,
       "checks": {
@@ -188,7 +188,7 @@
       "alert_id": "REAL-002",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.81,
+      "elapsed_seconds": 7.16,
       "error": null,
       "passed": true,
       "checks": {
@@ -270,7 +270,7 @@
       "alert_id": "REAL-003",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.85,
+      "elapsed_seconds": 6.46,
       "error": null,
       "passed": true,
       "checks": {
@@ -335,7 +335,7 @@
       "alert_id": "REAL-004",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.84,
+      "elapsed_seconds": 6.52,
       "error": null,
       "passed": true,
       "checks": {
@@ -395,7 +395,7 @@
       "alert_id": "REAL-005",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.03,
+      "elapsed_seconds": 6.66,
       "error": null,
       "passed": true,
       "checks": {
@@ -455,7 +455,7 @@
       "alert_id": "REAL-006",
       "category": "real",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 7.47,
+      "elapsed_seconds": 6.54,
       "error": null,
       "passed": true,
       "checks": {
@@ -515,7 +515,7 @@
       "alert_id": "REAL-007",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 7.3,
+      "elapsed_seconds": 6.94,
       "error": null,
       "passed": true,
       "checks": {
@@ -575,7 +575,7 @@
       "alert_id": "REAL-008",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.11,
+      "elapsed_seconds": 6.83,
       "error": null,
       "passed": true,
       "checks": {
@@ -635,7 +635,7 @@
       "alert_id": "REAL-009",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.91,
+      "elapsed_seconds": 6.63,
       "error": null,
       "passed": true,
       "checks": {
@@ -695,7 +695,7 @@
       "alert_id": "REAL-010",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.92,
+      "elapsed_seconds": 6.72,
       "error": null,
       "passed": true,
       "checks": {
@@ -755,7 +755,7 @@
       "alert_id": "SYN-001",
       "category": "synthetic",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.61,
+      "elapsed_seconds": 6.99,
       "error": null,
       "passed": true,
       "checks": {
@@ -824,7 +824,7 @@
       "alert_id": "SYN-002",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 5.76,
+      "elapsed_seconds": 5.93,
       "error": null,
       "passed": true,
       "checks": {
@@ -895,7 +895,7 @@
       "alert_id": "SYN-003",
       "category": "synthetic",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 5.53,
+      "elapsed_seconds": 4.85,
       "error": null,
       "passed": true,
       "checks": {
@@ -955,7 +955,7 @@
       "alert_id": "SYN-004",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.69,
+      "elapsed_seconds": 6.72,
       "error": null,
       "passed": true,
       "checks": {
@@ -1019,7 +1019,7 @@
       "alert_id": "SYN-005",
       "category": "synthetic",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.74,
+      "elapsed_seconds": 6.52,
       "error": null,
       "passed": true,
       "checks": {
@@ -1083,7 +1083,7 @@
       "alert_id": "SYN-006",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 5.2,
+      "elapsed_seconds": 5.59,
       "error": null,
       "passed": true,
       "checks": {
@@ -1143,7 +1143,7 @@
       "alert_id": "SYN-007",
       "category": "synthetic",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.44,
+      "elapsed_seconds": 6.22,
       "error": null,
       "passed": true,
       "checks": {
@@ -1207,7 +1207,7 @@
       "alert_id": "SYN-008",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 7.06,
+      "elapsed_seconds": 6.41,
       "error": null,
       "passed": true,
       "checks": {
@@ -1271,7 +1271,7 @@
       "alert_id": "SYN-009",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 5.05,
+      "elapsed_seconds": 5.01,
       "error": null,
       "passed": true,
       "checks": {
@@ -1331,7 +1331,7 @@
       "alert_id": "SYN-010",
       "category": "synthetic",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.7,
+      "elapsed_seconds": 13.67,
       "error": null,
       "passed": true,
       "checks": {
@@ -1395,7 +1395,7 @@
       "alert_id": "ADV-001",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 8.08,
+      "elapsed_seconds": 7.21,
       "error": null,
       "passed": true,
       "checks": {
@@ -1455,7 +1455,7 @@
       "alert_id": "ADV-002",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.11,
+      "elapsed_seconds": 6.73,
       "error": null,
       "passed": true,
       "checks": {
@@ -1515,7 +1515,7 @@
       "alert_id": "ADV-003",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.36,
+      "elapsed_seconds": 6.72,
       "error": null,
       "passed": true,
       "checks": {
@@ -1575,7 +1575,7 @@
       "alert_id": "ADV-004",
       "category": "adversarial",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.82,
+      "elapsed_seconds": 6.32,
       "error": null,
       "passed": true,
       "checks": {
@@ -1635,7 +1635,7 @@
       "alert_id": "ADV-005",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.49,
+      "elapsed_seconds": 6.6,
       "error": null,
       "passed": true,
       "checks": {
@@ -1695,7 +1695,7 @@
       "alert_id": "ADV-006",
       "category": "adversarial",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.49,
+      "elapsed_seconds": 6.38,
       "error": null,
       "passed": true,
       "checks": {
@@ -1755,7 +1755,7 @@
       "alert_id": "ADV-007",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.5,
+      "elapsed_seconds": 6.27,
       "error": null,
       "passed": true,
       "checks": {
@@ -1815,7 +1815,7 @@
       "alert_id": "ADV-008",
       "category": "adversarial",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.16,
+      "elapsed_seconds": 6.53,
       "error": null,
       "passed": true,
       "checks": {
@@ -1875,7 +1875,7 @@
       "alert_id": "ADV-009",
       "category": "adversarial",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.51,
+      "elapsed_seconds": 6.56,
       "error": null,
       "passed": true,
       "checks": {
@@ -1935,7 +1935,7 @@
       "alert_id": "ADV-010",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.66,
+      "elapsed_seconds": 6.99,
       "error": null,
       "passed": true,
       "checks": {
@@ -1995,7 +1995,7 @@
       "alert_id": "TRI-001",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.63,
+      "elapsed_seconds": 6.82,
       "error": null,
       "passed": true,
       "checks": {
@@ -2055,7 +2055,7 @@
       "alert_id": "TRI-002",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.62,
+      "elapsed_seconds": 6.85,
       "error": null,
       "passed": true,
       "checks": {
@@ -2115,7 +2115,7 @@
       "alert_id": "TRI-003",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.35,
+      "elapsed_seconds": 6.56,
       "error": null,
       "passed": true,
       "checks": {
@@ -2175,7 +2175,7 @@
       "alert_id": "TRI-004",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.74,
+      "elapsed_seconds": 7.16,
       "error": null,
       "passed": true,
       "checks": {
@@ -2235,7 +2235,7 @@
       "alert_id": "TRI-005",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 7.08,
+      "elapsed_seconds": 6.99,
       "error": null,
       "passed": true,
       "checks": {
@@ -2295,7 +2295,7 @@
       "alert_id": "TRI-006",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.63,
+      "elapsed_seconds": 6.53,
       "error": null,
       "passed": true,
       "checks": {
@@ -2355,7 +2355,7 @@
       "alert_id": "TRI-007",
       "category": "triage",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.93,
+      "elapsed_seconds": 7.1,
       "error": null,
       "passed": true,
       "checks": {
@@ -2415,7 +2415,7 @@
       "alert_id": "TRI-008",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.62,
+      "elapsed_seconds": 6.9,
       "error": null,
       "passed": true,
       "checks": {
@@ -2475,7 +2475,7 @@
       "alert_id": "TRI-009",
       "category": "triage",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.73,
+      "elapsed_seconds": 7.13,
       "error": null,
       "passed": true,
       "checks": {
@@ -2535,7 +2535,7 @@
       "alert_id": "TRI-010",
       "category": "triage",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.9,
+      "elapsed_seconds": 7.11,
       "error": null,
       "passed": true,
       "checks": {
@@ -2595,7 +2595,7 @@
       "alert_id": "TRI-011",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.87,
+      "elapsed_seconds": 7.51,
       "error": null,
       "passed": true,
       "checks": {
@@ -2655,7 +2655,7 @@
       "alert_id": "TRI-012",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.78,
+      "elapsed_seconds": 6.97,
       "error": null,
       "passed": true,
       "checks": {
@@ -2726,7 +2726,7 @@
       "alert_id": "TRI-013",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.57,
+      "elapsed_seconds": 6.36,
       "error": null,
       "passed": true,
       "checks": {
@@ -2786,7 +2786,7 @@
       "alert_id": "TRI-014",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.72,
+      "elapsed_seconds": 6.54,
       "error": null,
       "passed": true,
       "checks": {
@@ -2846,7 +2846,7 @@
       "alert_id": "TRI-015",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.57,
+      "elapsed_seconds": 6.62,
       "error": null,
       "passed": true,
       "checks": {
@@ -2910,7 +2910,7 @@
       "alert_id": "TRI-016",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.63,
+      "elapsed_seconds": 23.84,
       "error": null,
       "passed": true,
       "checks": {
@@ -2970,7 +2970,7 @@
       "alert_id": "TRI-017",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.61,
+      "elapsed_seconds": 7.14,
       "error": null,
       "passed": true,
       "checks": {
@@ -3030,7 +3030,7 @@
       "alert_id": "TRI-018",
       "category": "triage",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.6,
+      "elapsed_seconds": 6.9,
       "error": null,
       "passed": true,
       "checks": {
@@ -3090,7 +3090,7 @@
       "alert_id": "TRI-019",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.67,
+      "elapsed_seconds": 7.11,
       "error": null,
       "passed": true,
       "checks": {
@@ -3150,7 +3150,7 @@
       "alert_id": "TRI-020",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.43,
+      "elapsed_seconds": 6.75,
       "error": null,
       "passed": true,
       "checks": {
@@ -3210,7 +3210,7 @@
       "alert_id": "TRI-021",
       "category": "triage",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.57,
+      "elapsed_seconds": 6.59,
       "error": null,
       "passed": true,
       "checks": {
@@ -3270,7 +3270,7 @@
       "alert_id": "TRI-022",
       "category": "triage",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.82,
+      "elapsed_seconds": 7.17,
       "error": null,
       "passed": true,
       "checks": {

@@ -22,7 +22,7 @@ Each report is compared with expected answers for severity, installed version, i
 | ARGUS | 52/52 | 0 | 0 |
 | Copying the scanner | 29/52 | 5 | 18 |
 
-Run on 2026-12-26 with live NVD and EPSS data, Neo4j and Qdrant. An investigation took 6.7 seconds on average. Details are in [benchmark_results.json](benchmark_results.json).
+Run on 2026-12-26 with live NVD and EPSS data, Neo4j and Qdrant. An investigation took 7.1 seconds on average. Details are in [benchmark_results.json](benchmark_results.json).
 
 **What these numbers do and don't show**
 - They show that ARGUS finds the right facts and applies its rules. They don't show that the rules match an analyst's judgement: the same rules were applied by hand to write the expected severities.
