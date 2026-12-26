@@ -53,6 +53,7 @@ async def run_alert(alert: dict, expected: dict) -> dict[str, Any]:
             cve_id=alert.get("cve_id"),
             description=alert["description"],
             severity_raw=alert["severity_raw"],
+            with_note=False,  # benchmark/notes.py covers the model
         )
     except Exception as e:
         logger.exception("Alert %s failed", alert["alert_id"])

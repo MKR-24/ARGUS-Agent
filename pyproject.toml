@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Autonomous Security Investigation Agent"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=0.109.1",
     "autoevals>=0.3.0",
     "braintrust>=0.26.0",
     "fastapi>=0.136.3",

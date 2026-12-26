@@ -40,5 +40,6 @@ class AgentState(TypedDict):
     confidence_score: float
     mitre_tags: list[dict]
     final_report: dict
+    with_note: bool
     evidence_images: list[str]
     visual_findings: Annotated[dict, merge_findings]

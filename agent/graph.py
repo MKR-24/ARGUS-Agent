@@ -20,6 +20,7 @@ from .nodes.version_agent import version_agent_node
 from .nodes.aggregator import aggregator_node
 from .nodes.mitre_tagger import mitre_tagger_node
 from .nodes.hitl import hitl_node
+from .nodes.analyst_note import analyst_note_node
 from .nodes.visual_intel_agent import visual_intel_agent_node
 
 load_dotenv()
@@ -40,6 +41,7 @@ def build_graph() -> StateGraph:
     builder.add_node("aggregator", aggregator_node)
     builder.add_node("mitre_tagger", mitre_tagger_node)
     builder.add_node("hitl_interrupt", hitl_node)
+    builder.add_node("analyst_note", analyst_note_node)
 
     # Entry point
     builder.add_edge(START, "supervisor")
@@ -62,8 +64,12 @@ async def run_investigation(
     severity_raw: str,
     evidence_images: list[str] | None = None,
     stream=None,
+    with_note: bool = True,
 ) -> dict[str, Any]:
-    """Run multi-agent investigation. Returns IncidentReport as dict."""
+    """
+    Run multi-agent investigation. Returns IncidentReport as dict.
+    The analyst note also needs ANTHROPIC_API_KEY, and costs one model call.
+    """
     start = time.monotonic()
 
     initial_state: AgentState = {
@@ -83,6 +89,7 @@ async def run_investigation(
         "confidence_score": 0.0,
         "mitre_tags": [],
         "final_report": {},
+        "with_note": with_note,
     }
 
     try:

@@ -93,6 +93,7 @@ name = "argus-agent"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "anthropic" },
     { name = "autoevals" },
     { name = "braintrust" },
     { name = "fastapi" },
@@ -124,6 +125,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "anthropic", specifier = ">=0.109.1" },
     { name = "autoevals", specifier = ">=0.3.0" },
     { name = "braintrust", specifier = ">=0.26.0" },
     { name = "fastapi", specifier = ">=0.136.3" },
