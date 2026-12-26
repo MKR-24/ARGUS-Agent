@@ -3,9 +3,11 @@
 > Investigates security alerts by combining CVE data, an attack graph and scan history into one report.  
 > Built on LangGraph and MCP, with Claude to explain the result. Evaluated on a 52-alert benchmark.
 
-![The alert queue: every alert has a scale from Info to Critical with the scanner's rating and the ARGUS rating, and the selected alert shows its verdict, reason and next steps](docs/queue.png)
+![The start page: what ARGUS does, and four sample alerts with the scanner's rating and the ARGUS rating on one scale](docs/start.png)
 
-The web page opens with 32 recorded investigations, so it works without Docker or API keys:
+![The alert queue: the selected alert shows its verdict, reason and next steps](docs/queue.png)
+
+The web page includes 32 recorded investigations, so it works without Docker or API keys:
 
 ```bash
 uv run streamlit run frontend/app.py
@@ -247,7 +249,7 @@ Open http://localhost:8501 and choose **Investigate**. If the API runs elsewhere
 
 ## Host the demo
 
-The alert queue needs no other services, so the page can run on [Streamlit Community Cloud](https://share.streamlit.io): choose this repository, branch `main` and the file `frontend/app.py`. No secrets are needed. Visitors see the recorded queue and the rating rules. Live investigations need a local installation.
+The alert queue needs no other services, so the page can run on [Streamlit Community Cloud](https://share.streamlit.io): choose this repository, branch `main` and the file `frontend/app.py`. No secrets are needed. Visitors see the start page, the recorded queue and the rating rules. Live investigations need a local installation.
 
 To record the queue again, with the databases running and seeded:
 

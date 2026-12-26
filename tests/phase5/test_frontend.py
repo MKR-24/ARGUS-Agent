@@ -54,10 +54,21 @@ def test_ticket_has_the_reason_and_what_is_unknown():
 @pytest.fixture
 def app(monkeypatch):
     monkeypatch.setenv("ARGUS_API_URL", "http://127.0.0.1:9")  # nothing listens
+    # The component registers on import, and every test has its own registry
+    monkeypatch.delitem(sys.modules, "alert_list", raising=False)
     return AppTest.from_file(str(ROOT / "frontend/app.py"), default_timeout=20).run()
 
 
+def test_start_page_comes_first_and_leads_to_the_queue(app):
+    assert not app.exception
+    assert app.title[0].value == "Know which alerts matter"
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.title[0].value.startswith("32 alerts")
+
+
 def test_queue_page_works_without_any_service(app):
+    app.switch_page("app_pages/alerts.py").run()
     assert not app.exception
     assert app.title[0].value.startswith("32 alerts")
     app.toggle(key="offline").set_value(True).run()

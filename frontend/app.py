@@ -1,7 +1,7 @@
 """
-ARGUS web page: a recorded alert queue, live investigations, and the rating rules.
+ARGUS web page: a start page, a recorded alert queue, live investigations, and the rating rules.
 
-The queue needs no services, so this file can be hosted on its own. Colours and
+Only live investigations need services, so this file can be hosted on its own. Colours and
 fonts are set in .streamlit/config.toml.
 """
 
@@ -16,6 +16,9 @@ st.html(STYLES)
 
 st.navigation(
     [
+        st.Page(
+            "app_pages/start.py", title="Start", icon=":material/home:", default=True
+        ),
         st.Page("app_pages/alerts.py", title="Alert queue", icon=":material/list:"),
         st.Page(
             "app_pages/investigate.py", title="Investigate", icon=":material/search:"

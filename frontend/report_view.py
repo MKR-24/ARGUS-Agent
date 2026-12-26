@@ -23,6 +23,13 @@ STYLES = """
 [data-testid="stMainBlockContainer"] { max-width: 1360px; padding-top: 5rem; padding-bottom: 4rem; }
 .ar-lede { max-width: 90ch; margin: 0; line-height: 1.55; color: #505a78; }
 .ar-lede b { color: #1a2040; }
+.ar-intro { max-width: 46ch; margin: 0; font-size: 1.1875rem; line-height: 1.5; text-wrap: pretty; }
+.ar-sample b { margin-right: 8px; padding: 2px 10px; border-radius: 3px; background: #1a2040; color: #fff; }
+.ar-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 32px; margin: 0; padding: 0 !important; list-style: none; counter-reset: step; }
+.ar-steps li { counter-increment: step; margin: 0; }
+.ar-steps h3 { margin: 0 0 4px; padding: 0; font-size: 1.0625rem; }
+.ar-steps h3::before { content: counter(step) ". "; }
+.ar-steps p { margin: 0; line-height: 1.55; color: #505a78; }
 .st-key-report, .st-key-live_report { background: #fff; padding: 20px 24px !important; }
 .st-key-report { scroll-margin-top: 4.5rem; }
 .ar { overflow-wrap: anywhere; line-height: 1.5; }

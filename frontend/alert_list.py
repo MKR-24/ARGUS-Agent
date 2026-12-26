@@ -151,7 +151,8 @@ export default function ({ data, parentElement, setTriggerValue }) {
         list.append(item)
         state.rows.set(alert.id, row)
       }
-      groups.append(title, list)
+      if (data.titles) groups.append(title)
+      groups.append(list)
     }
   }
 
@@ -195,16 +196,21 @@ _component = st.components.v2.component("alert_list", html=_HTML, css=_CSS, js=_
 
 
 def alert_list(
-    entries: list[dict], selected: str | None, *, key: str, on_pick: Callable[[], None]
+    entries: list[dict],
+    selected: str | None,
+    *,
+    key: str,
+    on_pick: Callable[[], None],
+    titles: bool = True,
 ) -> None:
     """
-    Draw the entries in the given order, grouped by action.
+    Draw the entries in the given order, grouped by action if titles is set.
     The picked id is in st.session_state[key].picked while on_pick runs.
     """
-    groups = {name: [] for name in ACTIONS}
+    groups = {name: [] for name in (ACTIONS if titles else ["all"])}
     for entry in entries:
         alert, report = entry["alert"], entry["report"]
-        groups[action(report)].append(
+        groups[action(report) if titles else "all"].append(
             {
                 "id": alert["alert_id"],
                 "service": report["service_id"],
@@ -220,10 +226,15 @@ def alert_list(
         data={
             "scale": [LABELS[s] for s in SEVERITIES],
             "groups": [
-                {"title": ACTIONS[name][0], "hint": ACTIONS[name][1], "alerts": alerts}
+                {
+                    "title": ACTIONS[name][0] if titles else "",
+                    "hint": ACTIONS[name][1] if titles else "",
+                    "alerts": alerts,
+                }
                 for name, alerts in groups.items()
                 if alerts
             ],
+            "titles": titles,
             "selected": selected,
         },
         on_picked_change=on_pick,

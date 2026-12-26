@@ -2,16 +2,15 @@
 
 import base64
 import json
-import os
 import re
 import uuid
 from datetime import datetime, timezone
 
 import requests
 import streamlit as st
+from argus_api import API_URL, api_is_up
 from report_view import show_exports, show_report
 
-API_URL = os.environ.get("ARGUS_API_URL", "http://localhost:8080").rstrip("/")
 SERVICES = [
     "user-svc",
     "payment-svc",
@@ -30,13 +29,6 @@ SERVICES = [
     "grafana",
     "lb-01",
 ]
-
-
-def api_is_up() -> bool:
-    try:
-        return requests.get(f"{API_URL}/health", timeout=2).ok
-    except requests.RequestException:
-        return False
 
 
 def investigate(alert: dict, status) -> dict:
