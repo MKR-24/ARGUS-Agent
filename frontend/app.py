@@ -24,6 +24,18 @@ st.caption(
     "Autonomous Security Investigation Agent — Multi-agent CVE analysis with MITRE ATT&CK mapping"
 )
 
+
+def format_epss(epss: float | None) -> str:
+    """EPSS is a probability, so never round it to 0% or 100%."""
+    if epss is None:
+        return "N/A"
+    if epss > 0.999:
+        return ">99.9%"
+    if epss < 0.001:
+        return "<0.1%"
+    return f"{epss:.1%}"
+
+
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     if BENCHMARK_RESULTS.exists():
@@ -184,10 +196,7 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
             "none": "None",
         }.get(report.get("exposure"), "Unknown")
         m1.metric("CVSS Score", report.get("cvss_score") or "N/A")
-        m2.metric(
-            "EPSS Score",
-            f"{report.get('epss_score', 0):.1%}" if report.get("epss_score") else "N/A",
-        )
+        m2.metric("EPSS Score", format_epss(report.get("epss_score")))
         m3.metric(
             "Internet Exposure",
             exposure,

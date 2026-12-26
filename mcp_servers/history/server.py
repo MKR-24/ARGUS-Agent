@@ -7,6 +7,10 @@ from typing import Any
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 from qdrant_client import QdrantClient
+from qdrant_client.http.exceptions import (
+    ResponseHandlingException,
+    UnexpectedResponse,
+)
 from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 load_dotenv()
@@ -43,12 +47,21 @@ async def search_historical_scans(
             FieldCondition(key="cve", match=MatchValue(value=cve_id.strip().upper()))
         )
 
-    results = get_client().scroll(
-        collection_name=COLLECTION,
-        scroll_filter=Filter(must=must),
-        limit=100,
-        with_payload=True,
-    )[0]
+    try:
+        results = get_client().scroll(
+            collection_name=COLLECTION,
+            scroll_filter=Filter(must=must),
+            limit=100,
+            with_payload=True,
+        )[0]
+    except ResponseHandlingException as e:
+        logger.error("Qdrant is not reachable: %s", e)
+        return {"error": "Qdrant is not reachable"}
+    except UnexpectedResponse as e:
+        if e.status_code != 404:
+            raise
+        logger.error("Qdrant collection missing: %s", e)
+        return {"error": "Qdrant has no scan history, run scripts/seed_history.py"}
     records = sorted(
         (r.payload for r in results), key=lambda r: r["date"], reverse=True
     )

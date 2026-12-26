@@ -182,6 +182,17 @@ def find_data_gaps(
     return gaps
 
 
+def format_epss(epss: float | None) -> str:
+    """EPSS is a probability, so never round it to 0% or 100%."""
+    if epss is None:
+        return "N/A"
+    if epss > 0.999:
+        return "over 99.9%"
+    if epss < 0.001:
+        return "under 0.1%"
+    return f"{epss:.1%}"
+
+
 def write_summary(report: IncidentReport, severity_raw: str) -> str:
     """The report's facts as a short paragraph, always written by rules."""
     parts = [
@@ -196,7 +207,7 @@ def write_summary(report: IncidentReport, severity_raw: str) -> str:
             f"Installed version {installed} is not affected, according to NVD."
         )
 
-    epss = f"{report.epss_score:.2%}" if report.epss_score is not None else "N/A"
+    epss = format_epss(report.epss_score)
     if report.cvss_score is not None:
         parts.append(f"CVSS {report.cvss_score}, EPSS {epss} exploit probability.")
     else:

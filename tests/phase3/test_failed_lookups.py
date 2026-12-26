@@ -10,6 +10,7 @@ import pytest
 
 from agent import graph
 from agent.nodes import cve_agent, graph_agent, history_agent
+from agent.nodes.aggregator import format_epss
 from agent.nodes.utils import ToolError, extract_tool_result
 from agent.tools import get_mcp_client
 
@@ -118,12 +119,12 @@ async def test_patched_service_is_closed_as_not_affected(investigate):
 
 
 async def test_neo4j_failure_does_not_lower_severity(investigate):
-    error = as_text("Error executing tool find_attack_paths: Unauthorized")
+    error = as_text(json.dumps({"error": "Neo4j is not reachable"}))
     report = await investigate(get_service_info=error, find_attack_paths=error)
     assert report["severity"] == "CRITICAL"
     assert report["reachable_from_internet"] is None
     assert report["confidence"]["graph_data"] == 0.1
-    assert "Unauthorized" in report["data_gaps"][0]
+    assert "(Neo4j is not reachable)" in report["data_gaps"][0]
     assert "reachability unknown" in report["summary"]
 
 
@@ -136,11 +137,30 @@ async def test_unknown_service_is_not_reported_as_unreachable(investigate):
 
 async def test_qdrant_failure_is_not_reported_as_no_history(investigate):
     report = await investigate(
-        search_historical_scans=as_text("Error executing tool: connection refused")
+        search_historical_scans=as_text(
+            json.dumps({"error": "Qdrant is not reachable"})
+        )
     )
     assert report["prior_exposure_count"] is None
     assert report["confidence"]["history_data"] == 0.1
-    assert "connection refused" in report["data_gaps"][0]
+    assert "(Qdrant is not reachable)" in report["data_gaps"][0]
+
+
+async def test_unexpected_error_text_stays_out_of_the_report(investigate, caplog):
+    error = "Error executing tool get_service_info: secret-host:7687 exploded"
+    report = await investigate(get_service_info=as_text(error))
+    assert report["severity"] == "CRITICAL"
+    assert "secret-host" not in json.dumps(report)
+    assert "unexpected error" in report["data_gaps"][0]
+    assert "secret-host" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "epss, shown",
+    [(0.99999, "over 99.9%"), (0.0, "under 0.1%"), (0.123, "12.3%"), (None, "N/A")],
+)
+def test_epss_is_never_shown_as_certain(epss, shown):
+    assert format_epss(epss) == shown
 
 
 async def test_nvd_failure_falls_back_to_scanner_severity(investigate):

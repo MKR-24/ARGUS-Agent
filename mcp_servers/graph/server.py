@@ -1,9 +1,11 @@
+import functools
 import os
 import logging
 from typing import Any
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 from neo4j import AsyncGraphDatabase
+from neo4j.exceptions import AuthError, ServiceUnavailable
 
 from .models import AttackPath, ServiceInfo
 
@@ -24,7 +26,25 @@ def get_driver():
     return _driver
 
 
+def explain_connection_errors(tool):
+    """Return a short reason for the report, and log the full error."""
+
+    @functools.wraps(tool)
+    async def wrapper(*args, **kwargs):
+        try:
+            return await tool(*args, **kwargs)
+        except ServiceUnavailable as e:
+            logger.error("Neo4j is not reachable: %s", e)
+            return {"error": "Neo4j is not reachable"}
+        except AuthError as e:
+            logger.error("Neo4j login failed: %s", e)
+            return {"error": "Neo4j rejected the username or password"}
+
+    return wrapper
+
+
 @mcp.tool()
+@explain_connection_errors
 async def get_service_info(service_id: str) -> dict[str, Any]:
     # Sanitise input — Neo4j uses parameterised queries so injection is prevented,
     # but we still reject obvious garbage early.
@@ -57,6 +77,7 @@ async def get_service_info(service_id: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+@explain_connection_errors
 async def find_attack_paths(target_service_id: str) -> dict[str, Any]:
     """
     Find shortest attack paths from the internet to the target service.
