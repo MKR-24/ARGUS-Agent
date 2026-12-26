@@ -91,6 +91,15 @@ class NoteError(Exception):
     """The model gave no usable note."""
 
 
+def api_reason(error: anthropic.APIStatusError) -> str:
+    """The API's own explanation, such as a missing credit or a setting."""
+    body = error.body if isinstance(error.body, dict) else {}
+    details = body.get("error")
+    message = details.get("message") if isinstance(details, dict) else None
+    reason = f"Claude API returned {error.status_code}"
+    return f"{reason}: {message[:300]}" if message else reason
+
+
 def check_note(note: AnalystNote, report: dict[str, Any]) -> None:
     """Reject a note that contradicts the report or brings in another CVE."""
     if note.severity != report["severity"]:
@@ -123,11 +132,16 @@ async def write_note(report: dict[str, Any], description: str) -> dict[str, Any]
     )
     try:
         async with anthropic.AsyncAnthropic(timeout=60.0, max_retries=1) as client:
-            response = await client.beta.messages.parse(
+            response = await client.beta.messages.create(
                 model=model,
                 max_tokens=8000,
-                output_config={"effort": "low"},
-                output_format=AnalystNote,
+                output_config={
+                    "effort": "low",
+                    "format": {
+                        "type": "json_schema",
+                        "schema": anthropic.transform_schema(AnalystNote),
+                    },
+                },
                 system=SYSTEM_PROMPT,
                 messages=[
                     {
@@ -141,15 +155,18 @@ async def write_note(report: dict[str, Any], description: str) -> dict[str, Any]
                 **fallback,
             )
     except anthropic.APIStatusError as e:
-        raise NoteError(f"Claude API returned {e.status_code}") from e
+        raise NoteError(api_reason(e)) from e
     except anthropic.APIConnectionError as e:
         raise NoteError("Claude API unreachable") from e
+
+    # Without end_turn, the text can be cut off or not match the schema
+    if response.stop_reason != "end_turn":
+        raise NoteError(f"Claude stopped early: {response.stop_reason}")
+    text = "".join(block.text for block in response.content if block.type == "text")
+    try:
+        note = AnalystNote.model_validate_json(text)
     except ValidationError as e:
         raise NoteError("Claude returned an incomplete note") from e
-
-    if response.stop_reason != "end_turn" or response.parsed_output is None:
-        raise NoteError(f"Claude stopped early: {response.stop_reason}")
-    note = response.parsed_output
     check_note(note, report)
     return {
         "note": note.note,

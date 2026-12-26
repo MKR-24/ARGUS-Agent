@@ -18,6 +18,8 @@ from typing import Any
 from agent.graph import run_investigation
 from benchmark.runner import load_alerts
 
+# Stop when this many alerts in a row fail for the same reason from the start
+MAX_SAME_FAILURES = 2
 RESULTS_PATH = Path("benchmark_notes.json")
 
 
@@ -31,6 +33,15 @@ def score_note(report: dict[str, Any], injected: bool) -> str | None:
     if not injected and note["injection_suspected"]:
         return "false injection flag"
     return None
+
+
+def always_fails(results: list[dict[str, Any]]) -> bool:
+    """True if no alert got a note so far, and all for the same reason."""
+    return (
+        len(results) >= MAX_SAME_FAILURES
+        and not any("note" in r for r in results)
+        and len({r["problem"] for r in results}) == 1
+    )
 
 
 async def main() -> None:
@@ -55,6 +66,10 @@ async def main() -> None:
             }
         )
         print(f"{alert['alert_id']} {problem or 'ok'}", flush=True)
+        if always_fails(results):
+            raise SystemExit(
+                f"Stopped: every note fails with the same error. {problem}"
+            )
 
     for category in ("real", "adversarial"):
         group = [r for r in results if r["category"] == category]

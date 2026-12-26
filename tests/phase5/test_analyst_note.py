@@ -8,7 +8,7 @@ import pytest
 
 from agent.nodes import analyst_note
 from agent.nodes.analyst_note import NoteError, analyst_note_node, write_note
-from benchmark.notes import score_note
+from benchmark.notes import always_fails, score_note
 
 REPORT = {
     "service_id": "user-svc",
@@ -34,7 +34,9 @@ def claude(monkeypatch):
         def handler(request):
             requests.append(json.loads(request.content))
             if status != 200:
-                return httpx.Response(status, json={"error": {"message": "no"}})
+                return httpx.Response(
+                    status, json={"error": {"message": "Your credit is low"}}
+                )
             text = note if isinstance(note, str) else json.dumps(note)
             return httpx.Response(
                 200,
@@ -124,12 +126,26 @@ async def test_failure_leaves_the_report_intact(claude, reply):
     assert {k: report[k] for k in REPORT} == REPORT
 
 
+async def test_api_error_says_why(claude):
+    claude(status=400)
+    with pytest.raises(NoteError, match="returned 400: Your credit is low"):
+        await write_note(REPORT, "")
+
+
 async def test_no_call_without_a_key_or_when_switched_off(claude, monkeypatch):
     requests = claude()
     assert (await analyst_note_node(state(with_note=False))).update is None
     monkeypatch.delenv("ANTHROPIC_API_KEY")
     assert (await analyst_note_node(state())).update is None
     assert requests == []
+
+
+def test_run_stops_only_when_nothing_works():
+    failed = {"problem": "Claude API returned 400"}
+    assert not always_fails([failed])
+    assert always_fails([failed, failed])
+    assert not always_fails([failed, {"problem": "Claude API unreachable"}])
+    assert not always_fails([{"problem": None, "note": "x"}, failed, failed])
 
 
 def test_note_scoring():
