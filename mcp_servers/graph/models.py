@@ -12,4 +12,5 @@ class ServiceInfo(BaseModel):
     name: str
     type: str
     version: str | None = None
+    language: str | None = None
     cves: list[str] = []

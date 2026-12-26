@@ -24,6 +24,30 @@ API_KEY = os.environ.get(
 mcp = FastMCP("nvd-server")
 
 
+# Newest v3 first, because the severity thresholds are based on v3 scores.
+# Many CVEs have only a v3.0 or v4.0 score, and old ones only v2.
+CVSS_METRICS = [
+    ("cvssMetricV31", "3.1"),
+    ("cvssMetricV30", "3.0"),
+    ("cvssMetricV40", "4.0"),
+    ("cvssMetricV2", "2.0"),
+]
+
+
+def select_cvss(metrics: dict) -> tuple[float | None, str | None, str | None]:
+    """Return (score, version, vector) from the best metric NVD has."""
+    for key, version in CVSS_METRICS:
+        # "Primary" is NVD's own score; "Secondary" comes from the CVE's issuer
+        entries = sorted(
+            metrics.get(key) or [], key=lambda m: m.get("type") != "Primary"
+        )
+        for entry in entries:
+            data = entry.get("cvssData", {})
+            if data.get("baseScore") is not None:
+                return data["baseScore"], version, data.get("vectorString")
+    return None, None, None
+
+
 class CVELookupInput(BaseModel):
     cve_id: str
 
@@ -70,14 +94,7 @@ async def get_cve_details(cve_id: str) -> dict[str, Any]:
             (d["value"] for d in descriptions if d["lang"] == "en"), "No description"
         )
 
-        # Extract CVSS v3
-        cvss_score = None
-        cvss_vector = None
-        metrics = cve_item.get("metrics", {})
-        if "cvssMetricV31" in metrics:
-            m = metrics["cvssMetricV31"][0]["cvssData"]
-            cvss_score = m.get("baseScore")
-            cvss_vector = m.get("vectorString")
+        cvss_score, cvss_version, cvss_vector = select_cvss(cve_item.get("metrics", {}))
 
         refs = [r["url"] for r in cve_item.get("references", [])[:5]]  # cap at 5
 
@@ -97,8 +114,9 @@ async def get_cve_details(cve_id: str) -> dict[str, Any]:
         result = CVEDetail(
             cve_id=cve_id,
             description=desc,
-            cvss_v3_score=cvss_score,
-            cvss_v3_vector=cvss_vector,
+            cvss_score=cvss_score,
+            cvss_version=cvss_version,
+            cvss_vector=cvss_vector,
             epss_score=epss_score,
             epss_percentile=epss_percentile,
             published=cve_item.get("published"),

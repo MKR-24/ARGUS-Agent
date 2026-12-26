@@ -18,7 +18,7 @@ def mock_tools():
         return_value={
             "cve_id": "CVE-2021-44228",
             "description": "Log4Shell RCE",
-            "cvss_v3_score": 10.0,
+            "cvss_score": 10.0,
             "epss_score": 0.97,
         }
     )

@@ -30,11 +30,11 @@ async def supervisor_node(state: AgentState) -> Command:
         )
     logger.info("Supervisor: starting investigation for alert %s", state["alert_id"])
     if stream:
-        stream.emit(
+        await stream.emit(
             "agent_complete",
             {
                 "agent": "supervisor_agent",
-                "message": "Dispatching to {SUB_AGENT_SEQUENCE[0]}",
+                "message": f"Dispatching to {SUB_AGENT_SEQUENCE[0]}",
             },
         )
     return Command(goto=SUB_AGENT_SEQUENCE[0])

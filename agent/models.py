@@ -36,20 +36,24 @@ class IncidentReport(BaseModel):
 
     # CVE findings
     cvss_score: float | None = None
+    cvss_version: str | None = None
     epss_score: float | None = None
     cve_description: str | None = None
 
     # Graph findings
-    reachable_from_internet: bool = False
+    # None means unknown: the lookup failed, which is not the same as False
+    reachable_from_internet: bool | None = None
     attack_paths: list[list[str]] = Field(default_factory=list)
     hop_count: int | None = None
 
     # History findings:
-    prior_exposure_count: int = 0
-    unresolved_prior: int = 0
+    prior_exposure_count: int | None = None
+    unresolved_prior: int | None = None
 
     # Verdict
     severity: Severity = Severity.informational
+    severity_source: str = "cvss"  # "cvss", or "scanner" when no score was found
+    data_gaps: list[str] = Field(default_factory=list)
     remediation: list[str] = Field(default_factory=list)
     summary: str = ""
 
@@ -60,4 +64,4 @@ class IncidentReport(BaseModel):
 
     # Audit
     langsmith_trace_url: str | None = None
-    report_version: str = "2.0"
+    report_version: str = "2.1"

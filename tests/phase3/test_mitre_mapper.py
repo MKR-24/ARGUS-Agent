@@ -24,3 +24,15 @@ def test_rce_maps_to_execution():
 def test_no_findings_returns_empty():
     techniques = map_to_mitre({})
     assert techniques == []
+
+
+def test_resource_is_not_mistaken_for_rce():
+    findings = {
+        "cve_findings": {
+            "description": "HTTP/2 allows a denial of service (server resource "
+            "consumption)"
+        },
+        "graph_findings": {"reachable_from_internet": True},
+    }
+    ids = [t["technique_id"] for t in map_to_mitre(findings)]
+    assert ids == ["T1190"]

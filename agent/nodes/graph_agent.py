@@ -1,10 +1,9 @@
 """Graph specialist sub-agent — queries Neo4j for attack paths."""
 
 import logging
-import sys
 from langgraph.types import Command
-from langchain_mcp_adapters.client import MultiServerMCPClient
 from ..state import AgentState
+from ..tools import get_mcp_client
 from .utils import extract_tool_result
 from agent.streaming import get_stream
 
@@ -27,15 +26,7 @@ async def graph_agent_node(state: AgentState) -> Command:
 
     service_id = state["service_id"]
 
-    client = MultiServerMCPClient(
-        {
-            "graph": {
-                "command": sys.executable,
-                "args": ["-m", "mcp_servers.graph.server"],
-                "transport": "stdio",
-            }
-        }
-    )
+    client = get_mcp_client("graph")
 
     try:
         tools = await client.get_tools()
@@ -51,7 +42,7 @@ async def graph_agent_node(state: AgentState) -> Command:
         )
         paths = paths_info.get("paths", [])
         hop_count = min((p.get("hop_count") for p in paths), default=None)
-        path_info = paths_info.get("reachable_from_internet")
+        path_info = paths_info["reachable_from_internet"]
         logger.info(
             "Graph agent: service=%s reachable=%s hops=%s",
             service_id,
@@ -72,9 +63,7 @@ async def graph_agent_node(state: AgentState) -> Command:
             update={
                 "graph_findings": {
                     "service_info": service_info,
-                    "reachable_from_internet": paths_info.get(
-                        "reachable_from_internet", False
-                    ),
+                    "reachable_from_internet": path_info,
                     "attack_paths": [p.get("path", []) for p in paths],
                     "hop_count": hop_count,
                     "success": True,
@@ -90,7 +79,7 @@ async def graph_agent_node(state: AgentState) -> Command:
                 "agent_error",
                 {
                     "agent": "graph_agent",
-                    "message": f"Reachability from Internet failed: {e}",
+                    "message": f"Attack graph lookup failed: {e}",
                 },
             )
         return Command(

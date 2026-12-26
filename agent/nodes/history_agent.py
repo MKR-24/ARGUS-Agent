@@ -1,10 +1,9 @@
 """History specialist sub-agent — searches Qdrant for prior exposures."""
 
 import logging
-import sys
 from langgraph.types import Command
-from langchain_mcp_adapters.client import MultiServerMCPClient
 from ..state import AgentState
+from ..tools import get_mcp_client
 from .utils import extract_tool_result
 from agent.streaming import get_stream
 
@@ -26,15 +25,7 @@ async def history_agent_node(state: AgentState) -> Command:
     service_id = state["service_id"]
     cve_id = state.get("cve_id")
 
-    client = MultiServerMCPClient(
-        {
-            "history": {
-                "command": sys.executable,
-                "args": ["-m", "mcp_servers.history.server"],
-                "transport": "stdio",
-            }
-        }
-    )
+    client = get_mcp_client("history")
 
     try:
         tools = await client.get_tools()

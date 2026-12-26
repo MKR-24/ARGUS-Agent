@@ -22,7 +22,7 @@ def score_task_completion(report: dict[str, Any]) -> dict:
             [
                 report.get("cvss_score"),
                 report.get("reachable_from_internet"),
-                report.get("prior_exposure_count", 0) > 0,
+                (report.get("prior_exposure_count") or 0) > 0,
             ]
         ),
     }
