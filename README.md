@@ -1,7 +1,7 @@
 # ARGUS — Autonomous Security Investigation Agent
 
 > Investigates security alerts by combining CVE data, an attack graph and scan history into one report.  
-> Built on LangGraph and MCP, with Claude vision for screenshots. Evaluated on a 52-alert benchmark.
+> Built on LangGraph and MCP, with Claude to explain the result. Evaluated on a 52-alert benchmark.
 
 ---
 
@@ -62,10 +62,12 @@ Supervisor Agent (LangGraph)
             ↓
       MITRE Tagger           → ATT&CK technique mapping
             ↓
-      Incident Report (v2.2)
+      Analyst Note           → Claude explains the finished report (optional)
+            ↓
+      Incident Report (v2.3)
 ```
 
-The agents run in a fixed order and don't use an LLM. The only model call is the Visual Intel Agent's, and only when an alert has screenshots. Severity is always set by rules.
+The agents run in a fixed order, and severity is always set by rules. Claude is used in two places: to read screenshots, if an alert has any, and to write a short note that explains the finished report. The note can't change the report. Without an Anthropic API key, everything except these two steps works.
 
 If a lookup fails, the report says so in `data_gaps`. Without a CVSS score, the scanner's severity is used. Unknown reachability counts as directly reachable.
 
@@ -135,7 +137,7 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
     "Escalate to security team and initiate incident response procedure"
   ],
   "mean_time_to_investigate_seconds": 6.7,
-  "report_version": "2.2"
+  "report_version": "2.3"
 }
 ```
 
@@ -146,7 +148,7 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
 | Layer | Technology |
 |-------|-----------|
 | Orchestration | LangGraph 1.x |
-| LLM | Claude Haiku 4.5, for screenshots only |
+| LLM | Claude Opus 5.6 for the analyst's note (set `ANALYST_NOTE_MODEL` to change it), Claude Haiku 4.5 for screenshots |
 | Tool protocol | MCP (Model Context Protocol) — stdio transport |
 | Attack graph | Neo4j 5.x with APOC |
 | Scan history | Qdrant 1.9, exact-match lookup |
@@ -162,12 +164,14 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
 
 ## Prompt injection
 
-Alert descriptions are untrusted text. Two things keep them from changing a report:
+Alert descriptions are untrusted text. Only the analyst's note sends them to a model, and these things keep them from changing a report:
 
-- **No agent reads the description.** It never reaches a model, and severity comes from rules. A test checks that an injected description produces the same report as a plain one.
+- **The note comes last.** Severity and all other findings are final before the model is called, and the note is stored in its own field.
+- **The description is passed as data**, and the model is told to flag instructions in it.
+- **A note that contradicts the report is dropped**, for example if it claims another severity or names a CVE that isn't in the report.
 - **The API rejects obvious injection phrases** such as "ignore previous instructions".
 
-The 10 adversarial alerts confirm that the results stay correct, but they don't measure how well a model resists injection, because no model is involved. The screenshot path does use a model. It has a defensive prompt and a phrase check, and the benchmark doesn't cover it.
+A note could still be misleading in ways these checks don't catch. To test the note against the 10 adversarial alerts with the real model, run `uv run python -m benchmark.notes`. No results are published yet. The main benchmark doesn't call the model, and the screenshot path isn't covered by either.
 
 ---
 
@@ -176,7 +180,7 @@ The 10 adversarial alerts confirm that the results stay correct, but they don't 
 - Docker Desktop
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) package manager
-- Anthropic API key, optional, for screenshots
+- Anthropic API key, optional, for the analyst's note and screenshots
 - NVD API key, optional but faster (free at https://nvd.nist.gov/developers/request-an-api-key)
 - LangSmith API key, optional, for tracing (free at https://smith.langchain.com)
 
@@ -231,11 +235,14 @@ uv run python -m benchmark.runner
 uv run python -m benchmark.runner real
 uv run python -m benchmark.runner synthetic adversarial triage
 
+# Test the analyst's note with the real model (one paid call per alert)
+uv run python -m benchmark.notes
+
 # Upload to Braintrust
 uv run python benchmark/braintrust_upload.py
 ```
 
-It needs Neo4j and Qdrant with the seed data. It takes about 7 minutes and makes no model calls.
+It needs Neo4j and Qdrant with the seed data. It takes about 7 minutes and, apart from the note test, makes no model calls.
 
 ---
 
@@ -257,7 +264,7 @@ uv run pytest tests/phase5/ -v   # VLM injection detection tests
 ## Project structure
 
 ```
-agent/          LangGraph workflow (5 lookup agents, aggregator, MITRE tagger)
+agent/          LangGraph workflow (5 lookup agents, aggregator, MITRE tagger, analyst's note)
 api/            FastAPI alert ingestion + SSE streaming
 mcp_servers/    MCP tool servers (NVD, Neo4j, Qdrant, Vision)
 frontend/       Streamlit demo UI

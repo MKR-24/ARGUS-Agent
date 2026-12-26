@@ -91,6 +91,7 @@ def investigate(monkeypatch):
         )
 
     monkeypatch.setenv("LANGSMITH_TRACING", "false")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)  # no model calls
     return run
 
 

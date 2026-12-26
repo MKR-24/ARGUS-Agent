@@ -35,7 +35,7 @@ async def mitre_tagger_node(state: AgentState) -> Command:
     # Check if HITL interrupt needed
     report = state.get("final_report", {})
     # next_node = "hitl_interrupt" if severity == "CRITICAL" else "__end__"
-    next_node = "__end__"
+    next_node = "analyst_note"
 
     # Update report with MITRE tags
     report["mitre_attack_tags"] = techniques

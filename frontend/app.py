@@ -210,6 +210,21 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
         # Summary
         st.info(report.get("summary", "No summary available"))
 
+        note = report.get("analyst_note")
+        if note:
+            st.subheader("Analyst's note")
+            if note["injection_suspected"]:
+                st.warning("The alert text looks like it tries to give instructions.")
+            st.write(note["note"])
+            for step in note["next_steps"]:
+                st.write(f"- {step}")
+            cost = f", ${note['cost_usd']:.4f}" if note["cost_usd"] is not None else ""
+            st.caption(
+                f"Written by {note['model']}{cost}. Severity is set by fixed rules."
+            )
+        elif report.get("analyst_note_error"):
+            st.caption(f"No analyst's note: {report['analyst_note_error']}")
+
         facts = []
         if report.get("affected") in ("affected", "not_affected"):
             verdict = report["affected"].replace("_", " ")

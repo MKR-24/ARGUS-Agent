@@ -77,6 +77,10 @@ class IncidentReport(BaseModel):
     mean_time_to_investigate_seconds: float | None = None
     visual_findings: dict | None = None
 
+    # Written by Claude after everything above is final
+    analyst_note: dict | None = None
+    analyst_note_error: str | None = None
+
     # Audit
     langsmith_trace_url: str | None = None
-    report_version: str = "2.2"
+    report_version: str = "2.3"
