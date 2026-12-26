@@ -26,12 +26,13 @@ services:
       interval: 5s
       retries: 5
   qdrant:
-    image: qdrant/qdrant:v1.9.2
+    image: qdrant/qdrant:v1.18.0
     ports:
       - "6333:6333"
       - "6334:6334" #gRPC
     volumes:
-      - qdrant_data:/qdrant/storage
+      # Qdrant 1.18 can't open data written by 1.9, so it has its own volume
+      - qdrant_data_v1_18:/qdrant/storage
     healthcheck:
       test: ["CMD-SHELL","true"]
       interval: 10s
@@ -39,4 +40,4 @@ services:
 volumes:
   neo4j_data:
   redis_data:
-  qdrant_data:
+  qdrant_data_v1_18:

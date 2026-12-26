@@ -176,7 +176,7 @@ The 10 adversarial alerts confirm that the results stay correct, but they don't 
 - Docker Desktop
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) package manager
-- Anthropic API key
+- Anthropic API key, optional, for screenshots
 - NVD API key, optional but faster (free at https://nvd.nist.gov/developers/request-an-api-key)
 - LangSmith API key, optional, for tracing (free at https://smith.langchain.com)
 
@@ -194,7 +194,7 @@ uv sync
 **2. Configure environment:**
 ```bash
 cp .env.example .env
-# Fill in your API keys in .env
+# Set NEO4J_PASSWORD in .env. The API keys are optional.
 ```
 
 **3. Start infrastructure:**
@@ -207,8 +207,10 @@ uv run python scripts/health_check.py
 
 **4. Start API server (Terminal 1):**
 ```bash
-uv run uvicorn api.main:app --reload --port 8080
+uv run uvicorn api.main:app --port 8080
 ```
+
+Don't add `--reload` on Windows. It makes uvicorn use an event loop that can't start the MCP servers.
 
 **5. Start frontend (Terminal 2):**
 ```bash

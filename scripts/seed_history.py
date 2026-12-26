@@ -26,7 +26,9 @@ def _fake_vector(text: str) -> list[float]:
 def seed():
     scans = json.loads(SCANS_PATH.read_text())
     client = QdrantClient(url=os.environ["QDRANT_URL"])
-    client.recreate_collection(
+    if client.collection_exists(COLLECTION):
+        client.delete_collection(COLLECTION)
+    client.create_collection(
         collection_name=COLLECTION,
         vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
     )
