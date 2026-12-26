@@ -2,16 +2,17 @@
 
 import base64
 import json
-import os
 import re
 import uuid
 from datetime import datetime, timezone
 
 import requests
 import streamlit as st
-from report_view import show_exports, show_report
+from argus_api import API_URL, api_is_up
+from keep import remember, restore
+from phone import scroll_to
+from report_view import show_report
 
-API_URL = os.environ.get("ARGUS_API_URL", "http://localhost:8080").rstrip("/")
 SERVICES = [
     "user-svc",
     "payment-svc",
@@ -30,13 +31,6 @@ SERVICES = [
     "grafana",
     "lb-01",
 ]
-
-
-def api_is_up() -> bool:
-    try:
-        return requests.get(f"{API_URL}/health", timeout=2).ok
-    except requests.RequestException:
-        return False
 
 
 def investigate(alert: dict, status) -> dict:
@@ -95,15 +89,28 @@ if not api_is_up():
     )
     st.stop()
 
+for field, default in [
+    ("service", SERVICES[0]),
+    ("cve", "CVE-2021-44228"),
+    ("scanner", "trivy"),
+    ("rating", "CRITICAL"),
+    ("message", ""),
+]:
+    restore(field, default)
+
 form, result = st.columns([2, 3], gap="large")
 with form, st.form("alert"):
-    service = st.selectbox("Service", SERVICES)
-    cve = st.text_input(
-        "CVE ID", value="CVE-2021-44228", help="Leave empty for a misconfiguration."
+    service = st.selectbox("Service", SERVICES, key="service")
+    cve = st.text_input("CVE ID", help="Leave empty for a misconfiguration.", key="cve")
+    scanner = st.selectbox(
+        "Scanner", ["trivy", "grype", "checkov", "snyk"], key="scanner"
     )
-    scanner = st.selectbox("Scanner", ["trivy", "grype", "checkov", "snyk"])
-    rating = st.selectbox("Scanner's rating", ["CRITICAL", "HIGH", "MEDIUM", "LOW"])
-    description = st.text_area("Scanner's message", placeholder="Optional")
+    rating = st.selectbox(
+        "Scanner's rating", ["CRITICAL", "HIGH", "MEDIUM", "LOW"], key="rating"
+    )
+    description = st.text_area(
+        "Scanner's message", placeholder="Optional", key="message"
+    )
     with st.expander("Add screenshots"):
         files = st.file_uploader(
             "Up to 5 images. Reading them needs an Anthropic API key.",
@@ -111,6 +118,7 @@ with form, st.form("alert"):
             accept_multiple_files=True,
         )
     submitted = st.form_submit_button("Investigate", type="primary")
+remember("service", "cve", "scanner", "rating", "message")
 
 if submitted:
     st.session_state.pop("live", None)  # never next to another alert's error
@@ -130,7 +138,8 @@ if submitted:
             or f"{cve or 'Misconfiguration'} reported in {service}.",
             "evidence_images": [base64.b64encode(f.getvalue()).decode() for f in files],
         }
-        with result:
+        with result, st.container(key="live_status"):
+            scroll_to(".st-key-live_status", alert["alert_id"], "to_status")
             status = st.status("Starting", expanded=True)
             try:
                 report = investigate(alert, status)
@@ -152,7 +161,8 @@ if "live" in st.session_state:
     alert, report, at = st.session_state.live
     with result, st.container(border=True, key="live_report"):
         show_report(alert, report, at)
-        show_exports(alert, report)
+    if submitted:
+        scroll_to(".st-key-live_report", alert["alert_id"], "to_report")
 elif not submitted:
     result.html(
         '<p class="ar-lede">The report appears here, usually within 10 seconds.</p>'

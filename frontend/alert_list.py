@@ -10,6 +10,7 @@ from collections.abc import Callable
 import streamlit as st
 from triage import (
     ACTIONS,
+    ATTACKED,
     COLORS,
     LABELS,
     SEVERITIES,
@@ -28,11 +29,12 @@ _HTML = """
   </div>
   <div class="groups"></div>
 </div>
+<button class="back" type="button" hidden>Back to the list</button>
 """
 
 _CSS = """
-:host { display: block; container-type: inline-size; }
-.queue { font-family: var(--st-font); font-size: 0.9375rem; color: #1a2040; }
+:host { display: block; }
+.queue { container-type: inline-size; font-family: var(--st-font); font-size: 0.9375rem; color: #1a2040; }
 .head, .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(200px, 42%);
@@ -46,6 +48,13 @@ _CSS = """
 .scale, .track { display: grid; grid-template-columns: repeat(5, 1fr); }
 .scale span { text-align: center; }
 h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 14px 0 6px; padding: 0 12px; font-size: 1.0625rem; font-weight: 700; }
+h3 button { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+h3 button::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 9px 2px 2px; border: solid; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+h3 button[aria-expanded="true"]::before { transform: rotate(45deg); margin-bottom: 4px; }
+h3 button:focus-visible, .back:focus-visible { outline: 2px solid #4338a0; outline-offset: 2px; }
+.back { position: fixed; right: 16px; bottom: 16px; z-index: 5; min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: #1a2040; color: #fff; font: 600 0.9375rem var(--st-font); box-shadow: 0 2px 10px rgb(26 32 64 / 35%); cursor: pointer; }
+.back[hidden], ul[hidden] { display: none; }
+.done .what b { font-weight: 400; }
 h3 span { font-size: 0.875rem; font-weight: 400; color: #505a78; }
 ul { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #c6cddc; border-radius: 4px; overflow: hidden; }
 li + li { border-top: 1px solid #e3e7ef; }
@@ -93,35 +102,53 @@ const make = (tag, className, text) => {
   if (text !== undefined) node.textContent = text
   return node
 }
+const narrow = () => innerWidth < 900
+const glide = (target, block) => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
+  target.scrollIntoView({ block, behavior: calm ? "auto" : "smooth" })
+}
 const at = (step) => `${10 + 20 * step}%`
 
 export default function ({ data, parentElement, setTriggerValue }) {
   const scale = parentElement.querySelector(".scale")
   const groups = parentElement.querySelector(".groups")
-  const state = states.get(parentElement) || { signature: "", rows: new Map() }
+  const state = states.get(parentElement) || { signature: "", rows: new Map(), lists: new Map(), open: new Map() }
   states.set(parentElement, state)
 
   const select = (id) => {
     for (const [key, row] of state.rows) row.setAttribute("aria-pressed", String(key === id))
+    // One tab stop for the whole list: the arrow keys move inside it
+    const stop = state.rows.has(id) ? id : state.rows.keys().next().value
+    for (const [key, row] of state.rows) row.tabIndex = key === stop ? 0 : -1
+  }
+  const toggle = (name, open) => {
+    const group = state.lists.get(name)
+    state.open.set(name, open)
+    group.list.hidden = !open
+    group.button.setAttribute("aria-expanded", String(open))
   }
 
   const signature = JSON.stringify(data.groups)
   if (signature !== state.signature) {
     state.signature = signature
     state.rows.clear()
+    state.lists.clear()
     scale.replaceChildren(...data.scale.map((label) => make("span", "", label)))
     groups.replaceChildren()
     for (const group of data.groups) {
-      const title = make("h3", "", `${group.title}: ${group.alerts.length}`)
-      title.append(make("span", "", group.hint))
-      const list = make("ul")
+      const title = make("h3")
+      const button = make("button", "", `${group.title}: ${group.alerts.length}`)
+      button.type = "button"
+      button.onclick = () => toggle(group.title, list.hidden)
+      title.append(button, make("span", "", group.hint))
+      const list = make("ul", group.title === "Done" ? "done" : "")
       for (const alert of group.alerts) {
         const row = make("button", "row")
         row.type = "button"
         const what = make("span", "what")
         what.append(make("b", "", alert.service))
         for (const tag of alert.tags) {
-          what.append(make("span", tag === "Exploited" ? "tag exploited" : "tag", tag), " ")
+          what.append(make("span", tag === data.strong ? "tag exploited" : "tag", tag), " ")
         }
         what.append(make("span", "sub", alert.subject))
         const track = make("span", "track")
@@ -151,29 +178,44 @@ export default function ({ data, parentElement, setTriggerValue }) {
         list.append(item)
         state.rows.set(alert.id, row)
       }
-      groups.append(title, list)
+      if (data.titles) {
+        groups.append(title)
+        state.lists.set(group.title, { list, button })
+        // On a phone the whole list is several screens long, so it starts folded
+        const open = !narrow() || data.unfold || group === data.groups[0]
+        toggle(group.title, state.open.get(group.title) ?? open)
+      }
+      groups.append(list)
     }
   }
 
   // Assigned on every run so that the handlers use the current setTriggerValue
-  const ids = [...state.rows.keys()]
+  const report = () => document.querySelector(".st-key-report")
+  const visible = () => [...state.rows].filter(([, row]) => !row.closest("ul").hidden).map(([id]) => id)
   for (const [id, row] of state.rows) {
-    row.onclick = () => {
+    row.onclick = (event) => {
       clearTimeout(state.timer)
       select(id)
       setTriggerValue("picked", id)
       // On narrow screens the report is below the list
-      const report = document.querySelector(".st-key-report")
-      if (report && report.getBoundingClientRect().top > innerHeight * 0.6) {
-        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
-        report.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" })
+      const target = report()
+      if (target && target.getBoundingClientRect().top > innerHeight * 0.6) glide(target, "start")
+      // Pressed with Enter or Space: go on in the report
+      if (target && event.detail === 0) {
+        target.tabIndex = -1
+        target.focus({ preventScroll: true })
       }
     }
     row.onkeydown = (event) => {
-      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
-      if (!step) return
+      const ids = visible()
+      const next = {
+        ArrowDown: ids[ids.indexOf(id) + 1],
+        ArrowUp: ids[ids.indexOf(id) - 1],
+        Home: ids[0],
+        End: ids.at(-1),
+      }[event.key]
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return
       event.preventDefault()
-      const next = ids[ids.indexOf(id) + step]
       if (!next) return
       state.rows.get(next).focus()
       select(next)
@@ -183,11 +225,58 @@ export default function ({ data, parentElement, setTriggerValue }) {
     }
   }
   select(data.selected)
+  const selectedRow = state.rows.get(data.selected)
+  if (selectedRow && state.selected !== data.selected) {
+    // Never select something that is folded away
+    for (const [name, group] of state.lists) {
+      if (group.list.contains(selectedRow) && group.list.hidden) toggle(name, true)
+    }
+  }
   if (state.selected !== undefined && state.selected !== data.selected) {
-    const report = document.querySelector(".st-key-report")
-    if (report) report.scrollTop = 0
+    const target = report()
+    if (target) target.scrollTop = 0
+    // Another alert opened while reading, for example after marking one as done
+    if (target && narrow() && target.getBoundingClientRect().top < innerHeight * 0.4) glide(target, "start")
   }
   state.selected = data.selected
+
+  // Name the alert in the address, for reloading and sharing. st.query_params would
+  // add a history entry for every alert, and the Back button would get stuck on them.
+  if (data.titles && data.selected) {
+    const url = new URL(location.href)
+    if (url.searchParams.get("alert") !== data.selected) {
+      url.searchParams.set("alert", data.selected)
+      history.replaceState(history.state, "", url)
+    }
+  }
+
+  // On narrow screens the report is far below the list
+  const back = parentElement.querySelector(".back")
+  back.onclick = () => {
+    const row = state.rows.get(state.selected)
+    if (!row) return
+    glide(row, "center")
+    row.focus({ preventScroll: true })
+  }
+  if (data.titles && !state.watch) {
+    const main = document.querySelector('[data-testid="stMain"]')
+    state.watch = () => {
+      const target = report()
+      back.hidden = !(narrow() && target && target.getBoundingClientRect().top < innerHeight * 0.4)
+    }
+    main?.addEventListener("scroll", state.watch, { passive: true })
+    addEventListener("resize", state.watch)
+    state.stop = () => {
+      main?.removeEventListener("scroll", state.watch)
+      removeEventListener("resize", state.watch)
+    }
+  }
+  state.watch?.()
+
+  return () => {
+    state.stop?.()
+    states.delete(parentElement)
+  }
 }
 """
 
@@ -195,16 +284,29 @@ _component = st.components.v2.component("alert_list", html=_HTML, css=_CSS, js=_
 
 
 def alert_list(
-    entries: list[dict], selected: str | None, *, key: str, on_pick: Callable[[], None]
+    entries: list[dict],
+    selected: str | None,
+    *,
+    key: str,
+    on_pick: Callable[[], None],
+    titles: bool = True,
+    done: frozenset[str] = frozenset(),
+    unfold: bool = False,
 ) -> None:
     """
-    Draw the entries in the given order, grouped by action.
+    Draw the entries in the given order, grouped by action if titles is set, with
+    the ids in done in a group of their own. On phones only the first group starts
+    open, unless unfold is set.
     The picked id is in st.session_state[key].picked while on_pick runs.
     """
-    groups = {name: [] for name in ACTIONS}
+    names = {**ACTIONS, "done": ("Done", "")} if titles else {"all": ("", "")}
+    groups = {name: [] for name in names}
     for entry in entries:
         alert, report = entry["alert"], entry["report"]
-        groups[action(report)].append(
+        name = action(report) if titles else "all"
+        if alert["alert_id"] in done:
+            name = "done"
+        groups[name].append(
             {
                 "id": alert["alert_id"],
                 "service": report["service_id"],
@@ -220,10 +322,17 @@ def alert_list(
         data={
             "scale": [LABELS[s] for s in SEVERITIES],
             "groups": [
-                {"title": ACTIONS[name][0], "hint": ACTIONS[name][1], "alerts": alerts}
+                {
+                    "title": names[name][0],
+                    "hint": names[name][1],
+                    "alerts": alerts,
+                }
                 for name, alerts in groups.items()
                 if alerts
             ],
+            "titles": titles,
+            "unfold": unfold,
+            "strong": ATTACKED,
             "selected": selected,
         },
         on_picked_change=on_pick,
