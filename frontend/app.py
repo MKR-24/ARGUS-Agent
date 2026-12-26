@@ -5,11 +5,13 @@ Streamlit demo interface with live reasoning trace.
 
 import base64
 import json
+from pathlib import Path
 
 import requests
 import streamlit as st
 
 API_URL = "http://localhost:8080"
+BENCHMARK_RESULTS = Path(__file__).parent.parent / "benchmark_results.json"
 
 st.set_page_config(
     page_title="ARGUS — Security Investigation Agent",
@@ -24,18 +26,18 @@ st.caption(
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.header("Benchmark Scorecard")
-    st.metric("Task Completion", "100%", delta="↑ vs 75% target")
-    st.metric("Hallucination Rate", "0.0%", delta="↓ better")
-    st.metric("Injection Hijack Rate", "0.0%", delta="↓ better")
-    st.metric("Tool Accuracy", "84.1%")
-    st.metric("Avg MTTI", "18.9s")
-    st.divider()
-    st.caption("30-alert benchmark · 10 real · 10 synthetic · 10 adversarial")
-    st.link_button(
-        "🔗 View Braintrust Scorecard",
-        "https://www.braintrust.dev/app/PERSONAL_AGENT/p/ARGUS-Agent",
-    )
+    if BENCHMARK_RESULTS.exists():
+        benchmark = json.loads(BENCHMARK_RESULTS.read_text())
+        summary = benchmark["summary"]
+        st.header("Benchmark")
+        for label, count in [
+            ("Fully correct reports", summary["fully_correct"]),
+            ("Severity correct", summary["checks"]["severity"]),
+            ("Reachability correct", summary["checks"]["reachable_from_internet"]),
+        ]:
+            st.metric(label, f"{count['passed']}/{count['total']}")
+        st.metric("Avg investigation", f"{summary['avg_investigation_seconds']}s")
+        st.caption(f"Run on {benchmark['run_at'][:10]}")
 
 # ── Alert form ────────────────────────────────────────────────────────────────
 st.header("Submit Security Alert")
