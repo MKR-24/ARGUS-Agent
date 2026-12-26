@@ -61,6 +61,7 @@ class IncidentReport(BaseModel):
     unresolved_prior: int | None = None
     # Latest record: open, fixed, accepted_risk or false_positive; "new" if none
     prior_status: str | None = None
+    prior_record: dict | None = None  # that record: id, date, status, note
     duplicate_of: str | None = None  # the open record this alert belongs to
 
     # Verdict
@@ -68,6 +69,7 @@ class IncidentReport(BaseModel):
     severity_source: str = (
         "cvss"  # "cvss", "scanner" (no score found) or "version" (not affected)
     )
+    severity_reason: str = ""  # which rule decided, as a sentence
     data_gaps: list[str] = Field(default_factory=list)
     remediation: list[str] = Field(default_factory=list)
     summary: str = ""
@@ -83,4 +85,4 @@ class IncidentReport(BaseModel):
 
     # Audit
     langsmith_trace_url: str | None = None
-    report_version: str = "2.3"
+    report_version: str = "2.4"

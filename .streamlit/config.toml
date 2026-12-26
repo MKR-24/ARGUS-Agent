@@ -1,0 +1,25 @@
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#4338a0"
+backgroundColor = "#eef1f6"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1a2040"
+linkColor = "#4338a0"
+borderColor = "#c6cddc"
+codeTextColor = "#1a2040"
+codeBackgroundColor = "#ffffff"
+
+# Made for telling similar characters apart, which matters for CVE IDs and versions
+font = "'Atkinson Hyperlegible Next':https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap"
+codeFont = "'Atkinson Hyperlegible Mono':https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap"
+headingFontSizes = ["2.125rem", "1.375rem", "1.125rem", "1rem", "1rem", "0.875rem"]
+headingFontWeights = [700, 700, 700, 600, 600, 600]
+
+baseRadius = "4px"
+showWidgetBorder = true

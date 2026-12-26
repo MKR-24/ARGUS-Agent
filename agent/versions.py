@@ -83,7 +83,14 @@ def check_component(
         status = "unknown"
     else:
         status = "not_affected"
-    fixes = [e["end_excluding"] for e in matches if e.get("end_excluding")]
+    # The end of a range is no fix if NVD lists that version separately, as it does
+    # with OpenSSH 9.3 for CVE-2023-38408
+    fixes = [
+        e["end_excluding"]
+        for e in matches
+        if e.get("end_excluding")
+        and not any(in_range(e["end_excluding"], other) for other in entries)
+    ]
     return {
         "status": status,
         "component": component["name"],

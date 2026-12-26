@@ -36,3 +36,13 @@ def test_resource_is_not_mistaken_for_rce():
     }
     ids = [t["technique_id"] for t in map_to_mitre(findings)]
     assert ids == ["T1190"]
+
+
+def test_encryption_and_bypass_are_not_ransomware_or_uac():
+    findings = {
+        "cve_findings": {
+            "description": "Attackers can bypass integrity checks of the encrypted "
+            "SSH transport"
+        },
+    }
+    assert map_to_mitre(findings) == []

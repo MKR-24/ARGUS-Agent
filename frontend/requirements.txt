@@ -1,0 +1,4 @@
+# Used by Streamlit Community Cloud, which prefers the dependency file next to the
+# entrypoint. Only what the web page needs. For a local installation use uv sync.
+streamlit==1.60.0
+requests>=2.32
