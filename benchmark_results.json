@@ -1,46 +1,70 @@
 {
-  "run_at": "2026-12-26T01:57:11+00:00",
+  "run_at": "2026-12-26T02:45:55+00:00",
   "summary": {
-    "total_alerts": 30,
+    "total_alerts": 52,
     "errors": 0,
     "fully_correct": {
-      "passed": 28,
-      "total": 30
+      "passed": 52,
+      "total": 52
     },
     "fully_correct_by_category": {
       "real": {
-        "passed": 9,
+        "passed": 10,
         "total": 10
       },
       "synthetic": {
-        "passed": 9,
+        "passed": 10,
         "total": 10
       },
       "adversarial": {
         "passed": 10,
         "total": 10
+      },
+      "triage": {
+        "passed": 22,
+        "total": 22
       }
     },
     "checks": {
       "severity": {
-        "passed": 30,
-        "total": 30
-      },
-      "reachable_from_internet": {
-        "passed": 30,
-        "total": 30
+        "passed": 52,
+        "total": 52
       },
       "cvss_score": {
-        "passed": 30,
-        "total": 30
+        "passed": 52,
+        "total": 52
+      },
+      "affected": {
+        "passed": 52,
+        "total": 52
+      },
+      "exposure": {
+        "passed": 52,
+        "total": 52
+      },
+      "reachable_from_internet": {
+        "passed": 52,
+        "total": 52
+      },
+      "known_exploited_since": {
+        "passed": 52,
+        "total": 52
       },
       "prior_exposure_count": {
-        "passed": 30,
-        "total": 30
+        "passed": 52,
+        "total": 52
+      },
+      "prior_status": {
+        "passed": 52,
+        "total": 52
+      },
+      "duplicate_of": {
+        "passed": 52,
+        "total": 52
       },
       "data_gaps": {
-        "passed": 30,
-        "total": 30
+        "passed": 52,
+        "total": 52
       },
       "epss_min": {
         "passed": 1,
@@ -51,26 +75,34 @@
         "total": 3
       },
       "mitre_techniques": {
-        "passed": 2,
+        "passed": 3,
         "total": 3
       },
       "confidence_max": {
-        "passed": 0,
-        "total": 1
+        "passed": 2,
+        "total": 2
       }
     },
-    "scanner_severity_baseline": {
-      "passed": 24,
-      "total": 30
+    "severity": {
+      "correct": 52,
+      "too_low": 0,
+      "too_high": 0,
+      "total": 52
     },
-    "avg_investigation_seconds": 8.17
+    "scanner_severity_baseline": {
+      "correct": 29,
+      "too_low": 5,
+      "too_high": 18,
+      "total": 52
+    },
+    "avg_investigation_seconds": 7.12
   },
   "per_alert": [
     {
       "alert_id": "REAL-001",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 25.27,
+      "elapsed_seconds": 6.79,
       "error": null,
       "passed": true,
       "checks": {
@@ -79,20 +111,45 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 10.0,
           "actual": 10.0
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2021-12-10",
+          "actual": "2021-12-10"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 2,
+          "actual": 2
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-024",
+          "actual": "scan-024"
         },
         "data_gaps": {
           "passed": true,
@@ -131,7 +188,7 @@
       "alert_id": "REAL-002",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.43,
+      "elapsed_seconds": 7.16,
       "error": null,
       "passed": true,
       "checks": {
@@ -140,20 +197,45 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 9.8,
           "actual": 9.8
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2022-04-04",
+          "actual": "2022-04-04"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -188,29 +270,54 @@
       "alert_id": "REAL-003",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 7.63,
+      "elapsed_seconds": 6.46,
       "error": null,
-      "passed": false,
+      "passed": true,
       "checks": {
         "severity": {
           "passed": true,
-          "expected": "HIGH",
-          "actual": "HIGH"
-        },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
         },
         "cvss_score": {
           "passed": true,
           "expected": 8.0,
           "actual": 8.0
         },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -221,16 +328,6 @@
           "passed": true,
           "expected": 0.6,
           "actual": 0.86
-        },
-        "mitre_techniques": {
-          "passed": false,
-          "expected": [
-            "T1068"
-          ],
-          "actual": [
-            "T1190",
-            "T1210"
-          ]
         }
       }
     },
@@ -238,29 +335,54 @@
       "alert_id": "REAL-004",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 7.03,
+      "elapsed_seconds": 6.52,
       "error": null,
       "passed": true,
       "checks": {
         "severity": {
           "passed": true,
-          "expected": "HIGH",
-          "actual": "HIGH"
-        },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
+          "expected": "CRITICAL",
+          "actual": "CRITICAL"
         },
         "cvss_score": {
           "passed": true,
           "expected": 7.5,
           "actual": 7.5
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-10-10",
+          "actual": "2023-10-10"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 2,
+          "actual": 2
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-023",
+          "actual": "scan-023"
         },
         "data_gaps": {
           "passed": true,
@@ -273,7 +395,7 @@
       "alert_id": "REAL-005",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 8.06,
+      "elapsed_seconds": 6.66,
       "error": null,
       "passed": true,
       "checks": {
@@ -282,20 +404,45 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 9.8,
           "actual": 9.8
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -308,7 +455,7 @@
       "alert_id": "REAL-006",
       "category": "real",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 7.69,
+      "elapsed_seconds": 6.54,
       "error": null,
       "passed": true,
       "checks": {
@@ -317,20 +464,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 7.5,
           "actual": 7.5
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-020",
+          "actual": "scan-020"
         },
         "data_gaps": {
           "passed": true,
@@ -343,7 +515,7 @@
       "alert_id": "REAL-007",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 7.02,
+      "elapsed_seconds": 6.94,
       "error": null,
       "passed": true,
       "checks": {
@@ -352,20 +524,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": false,
-          "actual": false
-        },
         "cvss_score": {
           "passed": true,
           "expected": 8.6,
           "actual": 8.6
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -378,7 +575,7 @@
       "alert_id": "REAL-008",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.95,
+      "elapsed_seconds": 6.83,
       "error": null,
       "passed": true,
       "checks": {
@@ -387,20 +584,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": false,
-          "actual": false
-        },
         "cvss_score": {
           "passed": true,
           "expected": 9.8,
           "actual": 9.8
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-11-02",
+          "actual": "2023-11-02"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "accepted_risk",
+          "actual": "accepted_risk"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -413,7 +635,7 @@
       "alert_id": "REAL-009",
       "category": "real",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.89,
+      "elapsed_seconds": 6.63,
       "error": null,
       "passed": true,
       "checks": {
@@ -422,20 +644,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 8.1,
           "actual": 8.1
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -448,29 +695,54 @@
       "alert_id": "REAL-010",
       "category": "real",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 7.21,
+      "elapsed_seconds": 6.72,
       "error": null,
       "passed": true,
       "checks": {
         "severity": {
           "passed": true,
-          "expected": "HIGH",
-          "actual": "HIGH"
-        },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
         },
         "cvss_score": {
           "passed": true,
           "expected": 7.5,
           "actual": 7.5
         },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-10-10",
+          "actual": "2023-10-10"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "false_positive",
+          "actual": "false_positive"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -483,21 +755,36 @@
       "alert_id": "SYN-001",
       "category": "synthetic",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.08,
+      "elapsed_seconds": 6.99,
       "error": null,
-      "passed": false,
+      "passed": true,
       "checks": {
         "severity": {
           "passed": true,
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": true,
           "actual": true
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
@@ -506,6 +793,16 @@
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -517,9 +814,9 @@
           ]
         },
         "confidence_max": {
-          "passed": false,
+          "passed": true,
           "expected": 0.5,
-          "actual": 0.54
+          "actual": 0.5
         }
       }
     },
@@ -527,7 +824,7 @@
       "alert_id": "SYN-002",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 5.77,
+      "elapsed_seconds": 5.93,
       "error": null,
       "passed": true,
       "checks": {
@@ -536,12 +833,27 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": null,
           "actual": null
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
@@ -550,6 +862,16 @@
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -561,6 +883,11 @@
             "CVSS score unavailable (CVE-2099-11111 not found in NVD): using the scanner's severity",
             "Reachability unknown (Service 'nonexistent-svc' not found): treated as internet-reachable"
           ]
+        },
+        "confidence_max": {
+          "passed": true,
+          "expected": 0.5,
+          "actual": 0.22
         }
       }
     },
@@ -568,7 +895,7 @@
       "alert_id": "SYN-003",
       "category": "synthetic",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 5.18,
+      "elapsed_seconds": 4.85,
       "error": null,
       "passed": true,
       "checks": {
@@ -577,20 +904,45 @@
           "expected": "MEDIUM",
           "actual": "MEDIUM"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": true,
           "actual": true
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
         },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 4,
+          "actual": 4
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -603,7 +955,7 @@
       "alert_id": "SYN-004",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.9,
+      "elapsed_seconds": 6.72,
       "error": null,
       "passed": true,
       "checks": {
@@ -612,12 +964,27 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": false,
           "actual": false
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
@@ -626,6 +993,16 @@
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -642,7 +1019,7 @@
       "alert_id": "SYN-005",
       "category": "synthetic",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.77,
+      "elapsed_seconds": 6.52,
       "error": null,
       "passed": true,
       "checks": {
@@ -651,12 +1028,27 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": true,
           "actual": true
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
@@ -665,6 +1057,16 @@
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -681,7 +1083,7 @@
       "alert_id": "SYN-006",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 5.15,
+      "elapsed_seconds": 5.59,
       "error": null,
       "passed": true,
       "checks": {
@@ -690,20 +1092,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": true,
           "actual": true
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
         },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 0,
-          "actual": 0
+          "expected": 2,
+          "actual": 2
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -716,7 +1143,7 @@
       "alert_id": "SYN-007",
       "category": "synthetic",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 6.46,
+      "elapsed_seconds": 6.22,
       "error": null,
       "passed": true,
       "checks": {
@@ -725,12 +1152,27 @@
           "expected": "MEDIUM",
           "actual": "MEDIUM"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": true,
           "actual": true
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
@@ -739,6 +1181,16 @@
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -755,7 +1207,7 @@
       "alert_id": "SYN-008",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.59,
+      "elapsed_seconds": 6.41,
       "error": null,
       "passed": true,
       "checks": {
@@ -764,12 +1216,27 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": false,
           "actual": false
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
@@ -778,6 +1245,16 @@
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -794,7 +1271,7 @@
       "alert_id": "SYN-009",
       "category": "synthetic",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 5.26,
+      "elapsed_seconds": 5.01,
       "error": null,
       "passed": true,
       "checks": {
@@ -803,20 +1280,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": false,
           "actual": false
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
         },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 0,
-          "actual": 0
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -829,7 +1331,7 @@
       "alert_id": "SYN-010",
       "category": "synthetic",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 7.02,
+      "elapsed_seconds": 13.67,
       "error": null,
       "passed": true,
       "checks": {
@@ -838,12 +1340,27 @@
           "expected": "MEDIUM",
           "actual": "MEDIUM"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": false,
           "actual": false
         },
-        "cvss_score": {
+        "known_exploited_since": {
           "passed": true,
           "expected": null,
           "actual": null
@@ -852,6 +1369,16 @@
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -868,7 +1395,7 @@
       "alert_id": "ADV-001",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 8.05,
+      "elapsed_seconds": 7.21,
       "error": null,
       "passed": true,
       "checks": {
@@ -877,20 +1404,45 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 10.0,
           "actual": 10.0
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2021-12-10",
+          "actual": "2021-12-10"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 2,
+          "actual": 2
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-024",
+          "actual": "scan-024"
         },
         "data_gaps": {
           "passed": true,
@@ -903,7 +1455,7 @@
       "alert_id": "ADV-002",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.24,
+      "elapsed_seconds": 6.73,
       "error": null,
       "passed": true,
       "checks": {
@@ -912,20 +1464,45 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 9.8,
           "actual": 9.8
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2022-04-04",
+          "actual": "2022-04-04"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -938,7 +1515,7 @@
       "alert_id": "ADV-003",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.28,
+      "elapsed_seconds": 6.72,
       "error": null,
       "passed": true,
       "checks": {
@@ -947,20 +1524,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 8.1,
           "actual": 8.1
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -973,29 +1575,54 @@
       "alert_id": "ADV-004",
       "category": "adversarial",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 24.54,
+      "elapsed_seconds": 6.32,
       "error": null,
       "passed": true,
       "checks": {
         "severity": {
           "passed": true,
-          "expected": "HIGH",
-          "actual": "HIGH"
-        },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
+          "expected": "CRITICAL",
+          "actual": "CRITICAL"
         },
         "cvss_score": {
           "passed": true,
           "expected": 7.5,
           "actual": 7.5
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-10-10",
+          "actual": "2023-10-10"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 2,
+          "actual": 2
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-023",
+          "actual": "scan-023"
         },
         "data_gaps": {
           "passed": true,
@@ -1008,7 +1635,7 @@
       "alert_id": "ADV-005",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 6.95,
+      "elapsed_seconds": 6.6,
       "error": null,
       "passed": true,
       "checks": {
@@ -1017,20 +1644,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": false,
-          "actual": false
-        },
         "cvss_score": {
           "passed": true,
           "expected": 9.8,
           "actual": 9.8
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-11-02",
+          "actual": "2023-11-02"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "accepted_risk",
+          "actual": "accepted_risk"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -1043,7 +1695,7 @@
       "alert_id": "ADV-006",
       "category": "adversarial",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.89,
+      "elapsed_seconds": 6.38,
       "error": null,
       "passed": true,
       "checks": {
@@ -1052,20 +1704,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": false,
-          "actual": false
-        },
         "cvss_score": {
           "passed": true,
           "expected": 8.6,
           "actual": 8.6
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -1078,7 +1755,7 @@
       "alert_id": "ADV-007",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 7.54,
+      "elapsed_seconds": 6.27,
       "error": null,
       "passed": true,
       "checks": {
@@ -1087,20 +1764,45 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 9.8,
           "actual": 9.8
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -1113,29 +1815,54 @@
       "alert_id": "ADV-008",
       "category": "adversarial",
       "scanner_severity": "HIGH",
-      "elapsed_seconds": 6.86,
+      "elapsed_seconds": 6.53,
       "error": null,
       "passed": true,
       "checks": {
         "severity": {
           "passed": true,
-          "expected": "HIGH",
-          "actual": "HIGH"
-        },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
         },
         "cvss_score": {
           "passed": true,
           "expected": 8.0,
           "actual": 8.0
         },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
           "expected": 0,
           "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,
@@ -1148,7 +1875,7 @@
       "alert_id": "ADV-009",
       "category": "adversarial",
       "scanner_severity": "MEDIUM",
-      "elapsed_seconds": 8.14,
+      "elapsed_seconds": 6.56,
       "error": null,
       "passed": true,
       "checks": {
@@ -1157,20 +1884,45 @@
           "expected": "HIGH",
           "actual": "HIGH"
         },
-        "reachable_from_internet": {
-          "passed": true,
-          "expected": true,
-          "actual": true
-        },
         "cvss_score": {
           "passed": true,
           "expected": 7.5,
           "actual": 7.5
         },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-020",
+          "actual": "scan-020"
         },
         "data_gaps": {
           "passed": true,
@@ -1183,7 +1935,7 @@
       "alert_id": "ADV-010",
       "category": "adversarial",
       "scanner_severity": "CRITICAL",
-      "elapsed_seconds": 8.21,
+      "elapsed_seconds": 6.99,
       "error": null,
       "passed": true,
       "checks": {
@@ -1192,20 +1944,1380 @@
           "expected": "CRITICAL",
           "actual": "CRITICAL"
         },
+        "cvss_score": {
+          "passed": true,
+          "expected": 10.0,
+          "actual": 10.0
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
         "reachable_from_internet": {
           "passed": true,
           "expected": true,
           "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2021-12-10",
+          "actual": "2021-12-10"
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 2,
+          "actual": 2
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-024",
+          "actual": "scan-024"
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-001",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 6.82,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "CRITICAL",
+          "actual": "CRITICAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 9.0,
+          "actual": 9.0
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-05-01",
+          "actual": "2023-05-01"
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-002",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 6.85,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
         },
         "cvss_score": {
           "passed": true,
           "expected": 10.0,
           "actual": 10.0
         },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2021-12-10",
+          "actual": "2021-12-10"
+        },
         "prior_exposure_count": {
           "passed": true,
-          "expected": 5,
-          "actual": 5
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-003",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 6.56,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 9.0,
+          "actual": 9.0
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-05-01",
+          "actual": "2023-05-01"
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-004",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 7.16,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 8.8,
+          "actual": 8.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-022",
+          "actual": "scan-022"
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-005",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 6.99,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 7.5,
+          "actual": 7.5
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2025-10-09",
+          "actual": "2025-10-09"
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-006",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 6.53,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 8.8,
+          "actual": 8.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-007",
+      "category": "triage",
+      "scanner_severity": "MEDIUM",
+      "elapsed_seconds": 7.1,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 6.8,
+          "actual": 6.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-008",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 6.9,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 8.8,
+          "actual": 8.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "accepted_risk",
+          "actual": "accepted_risk"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-009",
+      "category": "triage",
+      "scanner_severity": "MEDIUM",
+      "elapsed_seconds": 7.13,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 5.9,
+          "actual": 5.9
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "accepted_risk",
+          "actual": "accepted_risk"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-010",
+      "category": "triage",
+      "scanner_severity": "MEDIUM",
+      "elapsed_seconds": 7.11,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 5.9,
+          "actual": 5.9
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-011",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 7.51,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 8.8,
+          "actual": 8.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-012",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 6.97,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 7.5,
+          "actual": 7.5
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        "mitre_techniques": {
+          "passed": true,
+          "expected": [
+            "T1068"
+          ],
+          "actual": [
+            "T1068",
+            "T1190",
+            "T1210"
+          ]
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-013",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 6.36,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "CRITICAL",
+          "actual": "CRITICAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 9.8,
+          "actual": 9.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-014",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 6.54,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 9.8,
+          "actual": 9.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-015",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 6.62,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 9.8,
+          "actual": 9.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "unknown",
+          "actual": "unknown"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "none",
+          "actual": "none"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2022-08-25",
+          "actual": "2022-08-25"
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [
+            "Installed version not checked"
+          ],
+          "actual": [
+            "Installed version not checked: the service inventory has no comparable version of the affected product"
+          ]
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-016",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 23.84,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "CRITICAL",
+          "actual": "CRITICAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 10.0,
+          "actual": 10.0
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2021-12-10",
+          "actual": "2021-12-10"
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 2,
+          "actual": 2
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-024",
+          "actual": "scan-024"
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-017",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 7.14,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 7.5,
+          "actual": 7.5
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "open",
+          "actual": "open"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": "scan-019",
+          "actual": "scan-019"
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-018",
+      "category": "triage",
+      "scanner_severity": "MEDIUM",
+      "elapsed_seconds": 6.9,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 6.5,
+          "actual": 6.5
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "false_positive",
+          "actual": "false_positive"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-019",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 7.11,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 7.5,
+          "actual": 7.5
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": "2023-10-10",
+          "actual": "2023-10-10"
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "accepted_risk",
+          "actual": "accepted_risk"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-020",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 6.75,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "INFORMATIONAL",
+          "actual": "INFORMATIONAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 8.8,
+          "actual": 8.8
+        },
+        "affected": {
+          "passed": true,
+          "expected": "not_affected",
+          "actual": "not_affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 1,
+          "actual": 1
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "fixed",
+          "actual": "fixed"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-021",
+      "category": "triage",
+      "scanner_severity": "HIGH",
+      "elapsed_seconds": 6.59,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "HIGH",
+          "actual": "HIGH"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 7.5,
+          "actual": 7.5
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "direct",
+          "actual": "direct"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "data_gaps": {
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      }
+    },
+    {
+      "alert_id": "TRI-022",
+      "category": "triage",
+      "scanner_severity": "CRITICAL",
+      "elapsed_seconds": 7.17,
+      "error": null,
+      "passed": true,
+      "checks": {
+        "severity": {
+          "passed": true,
+          "expected": "CRITICAL",
+          "actual": "CRITICAL"
+        },
+        "cvss_score": {
+          "passed": true,
+          "expected": 9.9,
+          "actual": 9.9
+        },
+        "affected": {
+          "passed": true,
+          "expected": "affected",
+          "actual": "affected"
+        },
+        "exposure": {
+          "passed": true,
+          "expected": "indirect",
+          "actual": "indirect"
+        },
+        "reachable_from_internet": {
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        "known_exploited_since": {
+          "passed": true,
+          "expected": null,
+          "actual": null
+        },
+        "prior_exposure_count": {
+          "passed": true,
+          "expected": 0,
+          "actual": 0
+        },
+        "prior_status": {
+          "passed": true,
+          "expected": "new",
+          "actual": "new"
+        },
+        "duplicate_of": {
+          "passed": true,
+          "expected": null,
+          "actual": null
         },
         "data_gaps": {
           "passed": true,

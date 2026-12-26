@@ -31,7 +31,7 @@ class AgentState(TypedDict):
     cve_findings: Annotated[dict, merge_findings]
     graph_findings: Annotated[dict, merge_findings]
     history_findings: Annotated[dict, merge_findings]
-    reachability_findings: Annotated[dict, merge_findings]
+    version_findings: Annotated[dict, merge_findings]
 
     # Routing — supervisor sets this to direct flow
     next_agent: str

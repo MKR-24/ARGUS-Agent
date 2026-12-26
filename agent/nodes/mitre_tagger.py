@@ -27,7 +27,9 @@ async def mitre_tagger_node(state: AgentState) -> Command:
         "history_findings": state.get("history_findings", {}),
     }
 
-    techniques = map_to_mitre(findings)
+    # A version that isn't affected can't be attacked this way
+    affected = state.get("version_findings", {}).get("status")
+    techniques = [] if affected == "not_affected" else map_to_mitre(findings)
     logger.info("MITRE tagger: mapped %d techniques", len(techniques))
 
     # Check if HITL interrupt needed

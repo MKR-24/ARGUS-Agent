@@ -68,6 +68,8 @@ async def history_agent_node(state: AgentState) -> Command:
                     "resolved": result.get("resolved", 0),
                     "unresolved": result.get("unresolved", 0),
                     "records": result.get("records", []),
+                    "prior_status": result.get("prior_status"),
+                    "latest_record": result.get("latest_record"),
                     "success": True,
                 }
             },

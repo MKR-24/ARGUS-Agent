@@ -49,6 +49,32 @@ def select_cvss(metrics: dict) -> tuple[float | None, str | None, str | None]:
     return None, None, None
 
 
+def list_affected_products(configurations: list[dict]) -> list[dict[str, Any]]:
+    """
+    Flatten NVD's configurations into {product, version, range limits} entries.
+    CPE names look like cpe:2.3:a:apache:log4j:2.0:beta9:...
+    """
+    entries = []
+    for configuration in configurations:
+        for node in configuration.get("nodes", []):
+            for match in node.get("cpeMatch", []):
+                if not match.get("vulnerable"):
+                    continue  # the platform it runs on, not the affected product
+                part = match["criteria"].split(":")
+                entry = {
+                    "product": f"{part[3]}:{part[4]}",
+                    "version": part[5],
+                    "update": part[6],
+                    "start_including": match.get("versionStartIncluding"),
+                    "start_excluding": match.get("versionStartExcluding"),
+                    "end_including": match.get("versionEndIncluding"),
+                    "end_excluding": match.get("versionEndExcluding"),
+                }
+                if entry not in entries:
+                    entries.append(entry)
+    return entries
+
+
 # NVD often times out, and uses 403 as well as 429 for rate limiting
 RETRY_STATUSES = {403, 429, 500, 502, 503, 504}
 RETRY_DELAYS = [2, 6]  # seconds
@@ -78,7 +104,8 @@ class CVELookupInput(BaseModel):
 async def get_cve_details(cve_id: str) -> dict[str, Any]:
     """
     Fetch CVE details from NVD and enrich with EPSS probability score.
-    Returns CVSS severity, description, and 30-day exploit probability.
+    Returns CVSS severity, description, 30-day exploit probability, affected
+    versions, and whether CISA lists the CVE as exploited.
     """
     # Validate format before hitting the API — prevents injection via CVE ID field
     cve_id = cve_id.strip().upper()
@@ -139,6 +166,10 @@ async def get_cve_details(cve_id: str) -> dict[str, Any]:
             epss_score=epss_score,
             epss_percentile=epss_percentile,
             published=cve_item.get("published"),
+            known_exploited_since=cve_item.get("cisaExploitAdd"),
+            affected_products=list_affected_products(
+                cve_item.get("configurations", [])
+            ),
             references=refs,
         )
         return result.model_dump()

@@ -10,6 +10,7 @@ import pytest
 
 from agent import graph
 from agent.nodes import cve_agent, graph_agent, history_agent
+from agent.nodes.aggregator import format_epss
 from agent.nodes.utils import ToolError, extract_tool_result
 from agent.tools import get_mcp_client
 
@@ -19,16 +20,31 @@ RESULTS = {
         "cvss_score": 10.0,
         "cvss_version": "3.1",
         "epss_score": 0.97,
+        "known_exploited_since": "2021-12-10",
+        "affected_products": [
+            {"product": "apache:log4j", "version": "*", "end_excluding": "2.15.0"}
+        ],
     },
-    "get_service_info": {"id": "user-svc", "language": "java"},
+    "get_service_info": {
+        "id": "user-svc",
+        "language": "java",
+        "owner": "identity",
+        "criticality": "high",
+        "components": [
+            {"name": "Log4j", "version": "2.14.1", "products": ["apache:log4j"]}
+        ],
+    },
     "find_attack_paths": {
         "reachable_from_internet": True,
+        "exposure": "direct",
         "paths": [{"path": ["internet", "user-svc"], "hop_count": 1}],
     },
     "search_historical_scans": {
         "total_prior_findings": 3,
         "resolved": 2,
         "unresolved": 1,
+        "prior_status": "open",
+        "latest_record": {"id": "scan-001", "status": "open"},
     },
 }
 
@@ -86,15 +102,29 @@ async def test_all_lookups_work(investigate):
     assert report["prior_exposure_count"] == 3
     assert report["confidence"]["overall"] == 0.86
     assert report["data_gaps"] == []
+    assert report["affected"] == "affected"
+    assert report["fixed_version"] == "2.15.0"
+    assert report["owner"] == "identity"
+    assert report["duplicate_of"] == "scan-001"
+
+
+async def test_patched_service_is_closed_as_not_affected(investigate):
+    service = json.loads(json.dumps(RESULTS["get_service_info"]))
+    service["components"][0]["version"] = "2.17.1"
+    report = await investigate(get_service_info=as_text(json.dumps(service)))
+    assert report["severity"] == "INFORMATIONAL"
+    assert report["severity_source"] == "version"
+    assert report["mitre_attack_tags"] == []
+    assert "Log4j 2.17.1 is not affected" in report["summary"]
 
 
 async def test_neo4j_failure_does_not_lower_severity(investigate):
-    error = as_text("Error executing tool find_attack_paths: Unauthorized")
+    error = as_text(json.dumps({"error": "Neo4j is not reachable"}))
     report = await investigate(get_service_info=error, find_attack_paths=error)
     assert report["severity"] == "CRITICAL"
     assert report["reachable_from_internet"] is None
     assert report["confidence"]["graph_data"] == 0.1
-    assert "Unauthorized" in report["data_gaps"][0]
+    assert "(Neo4j is not reachable)" in report["data_gaps"][0]
     assert "reachability unknown" in report["summary"]
 
 
@@ -107,11 +137,30 @@ async def test_unknown_service_is_not_reported_as_unreachable(investigate):
 
 async def test_qdrant_failure_is_not_reported_as_no_history(investigate):
     report = await investigate(
-        search_historical_scans=as_text("Error executing tool: connection refused")
+        search_historical_scans=as_text(
+            json.dumps({"error": "Qdrant is not reachable"})
+        )
     )
     assert report["prior_exposure_count"] is None
     assert report["confidence"]["history_data"] == 0.1
-    assert "connection refused" in report["data_gaps"][0]
+    assert "(Qdrant is not reachable)" in report["data_gaps"][0]
+
+
+async def test_unexpected_error_text_stays_out_of_the_report(investigate, caplog):
+    error = "Error executing tool get_service_info: secret-host:7687 exploded"
+    report = await investigate(get_service_info=as_text(error))
+    assert report["severity"] == "CRITICAL"
+    assert "secret-host" not in json.dumps(report)
+    assert "unexpected error" in report["data_gaps"][0]
+    assert "secret-host" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "epss, shown",
+    [(0.99999, "over 99.9%"), (0.0, "under 0.1%"), (0.123, "12.3%"), (None, "N/A")],
+)
+def test_epss_is_never_shown_as_certain(epss, shown):
+    assert format_epss(epss) == shown
 
 
 async def test_nvd_failure_falls_back_to_scanner_severity(investigate):

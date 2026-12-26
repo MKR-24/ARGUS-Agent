@@ -219,7 +219,8 @@ MAPPING_RULES = [
     # Privilege escalation
     {
         "condition": lambda findings: _mentions(
-            findings, ["privilege escalation", "root", "elevated", "administrator"]
+            findings,
+            ["privilege escalation", "root", "elevated", "administrator", "superuser"],
         ),
         "techniques": ["T1068"],
     },

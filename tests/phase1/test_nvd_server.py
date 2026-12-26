@@ -5,7 +5,11 @@ import pytest
 from unittest.mock import AsyncMock, patch
 
 from mcp_servers.nvd import server
-from mcp_servers.nvd.server import get_cve_details, select_cvss
+from mcp_servers.nvd.server import (
+    get_cve_details,
+    list_affected_products,
+    select_cvss,
+)
 
 
 @pytest.mark.asyncio
@@ -79,6 +83,18 @@ def _metric(score, kind="Primary"):
 )
 def test_select_cvss(metrics, expected):
     assert select_cvss(metrics)[:2] == expected
+
+
+def test_affected_products_skip_the_platform():
+    def match(name, vulnerable, **limits):
+        return {"criteria": f"cpe:2.3:{name}:*:*:*", "vulnerable": vulnerable, **limits}
+
+    log4j = match("a:apache:log4j:*:*", True, versionEndExcluding="2.15.0")
+    platform = match("o:debian:debian_linux:11.0:*", False)
+    configurations = [{"nodes": [{"cpeMatch": [log4j, platform, log4j]}]}]
+    [entry] = list_affected_products(configurations)
+    assert entry["product"] == "apache:log4j"
+    assert entry["end_excluding"] == "2.15.0"
 
 
 NVD_REQUEST = httpx.Request("GET", server.NVD_BASE)

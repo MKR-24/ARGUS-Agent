@@ -24,6 +24,18 @@ st.caption(
     "Autonomous Security Investigation Agent — Multi-agent CVE analysis with MITRE ATT&CK mapping"
 )
 
+
+def format_epss(epss: float | None) -> str:
+    """EPSS is a probability, so never round it to 0% or 100%."""
+    if epss is None:
+        return "N/A"
+    if epss > 0.999:
+        return ">99.9%"
+    if epss < 0.001:
+        return "<0.1%"
+    return f"{epss:.1%}"
+
+
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     if BENCHMARK_RESULTS.exists():
@@ -33,7 +45,7 @@ with st.sidebar:
         for label, count in [
             ("Fully correct reports", summary["fully_correct"]),
             ("Severity correct", summary["checks"]["severity"]),
-            ("Reachability correct", summary["checks"]["reachable_from_internet"]),
+            ("Version check correct", summary["checks"]["affected"]),
         ]:
             st.metric(label, f"{count['passed']}/{count['total']}")
         st.metric("Avg investigation", f"{summary['avg_investigation_seconds']}s")
@@ -59,6 +71,11 @@ with col1:
             "report-svc",
             "admin-svc",
             "pg-main",
+            "pg-order",
+            "redis-session",
+            "vault-01",
+            "kafka-01",
+            "grafana",
             "lb-01",
         ],
     )
@@ -173,16 +190,18 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
 
         # Key metrics row
         m1, m2, m3, m4 = st.columns(4)
+        exposure = {
+            "direct": "Direct",
+            "indirect": "Indirect",
+            "none": "None",
+        }.get(report.get("exposure"), "Unknown")
         m1.metric("CVSS Score", report.get("cvss_score") or "N/A")
-        m2.metric(
-            "EPSS Score",
-            f"{report.get('epss_score', 0):.1%}" if report.get("epss_score") else "N/A",
-        )
+        m2.metric("EPSS Score", format_epss(report.get("epss_score")))
         m3.metric(
-            "Internet Reachable",
-            {True: "Yes", False: "No"}.get(
-                report.get("reachable_from_internet"), "Unknown"
-            ),
+            "Internet Exposure",
+            exposure,
+            help="Direct: only load balancers and gateways in between. "
+            "Indirect: only through another service.",
         )
         m4.metric(
             "Confidence", f"{(report.get('confidence') or {}).get('overall', 0):.0%}"
@@ -190,6 +209,28 @@ if st.button("🚀 Investigate Alert", type="primary", use_container_width=True)
 
         # Summary
         st.info(report.get("summary", "No summary available"))
+
+        facts = []
+        if report.get("affected") in ("affected", "not_affected"):
+            verdict = report["affected"].replace("_", " ")
+            facts.append(
+                f"**Version:** {report['component']} {report['installed_version']}, "
+                f"{verdict}"
+            )
+        elif report.get("cve_id"):
+            facts.append("**Version:** not checked")
+        if report.get("cve_id"):
+            since = report.get("known_exploited_since")
+            facts.append(
+                f"**Exploited in the wild:** {f'yes, since {since}' if since else 'not listed by CISA'}"
+            )
+        if report.get("owner"):
+            facts.append(
+                f"**Owner:** {report['owner']} ({report['criticality']} criticality)"
+            )
+        if report.get("duplicate_of"):
+            facts.append(f"**Duplicate of:** {report['duplicate_of']}")
+        st.markdown("  \n".join(facts))
 
         for gap in report.get("data_gaps", []):
             st.warning(gap)

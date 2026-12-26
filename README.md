@@ -1,32 +1,33 @@
 # ARGUS — Autonomous Security Investigation Agent
 
 > Investigates security alerts by combining CVE data, an attack graph and scan history into one report.  
-> Built on LangGraph and MCP, with Claude vision for screenshots. Evaluated on a 30-alert benchmark.
+> Built on LangGraph and MCP, with Claude vision for screenshots. Evaluated on a 52-alert benchmark.
 
 ---
 
 ## Benchmark results
 
-Each report is compared with expected answers for severity, internet reachability, CVSS score, prior findings and failed lookups. A few alerts also have expected MITRE techniques or confidence bounds.
+Each report is compared with expected answers for severity, installed version, internet exposure, known exploitation, CVSS score, scan history, duplicates and failed lookups.
 
 | Alerts | Fully correct |
 |--------|---------------|
-| Real CVEs | 9/10 |
-| Made-up CVEs and misconfigurations | 9/10 |
+| Real CVEs | 10/10 |
+| Made-up CVEs and misconfigurations | 10/10 |
 | Injection text in the description | 10/10 |
-| **All** | **28/30** |
+| Triage: patched, unreachable and duplicate findings | 22/22 |
+| **All** | **52/52** |
 
-Run on 2026-12-26 with live NVD and EPSS data, Neo4j and Qdrant. An investigation took 8.2 seconds on average. Details are in [benchmark_results.json](benchmark_results.json).
+| Severity rating | Correct | Too low | Too high |
+|-----------------|---------|---------|----------|
+| ARGUS | 52/52 | 0 | 0 |
+| Copying the scanner | 29/52 | 5 | 18 |
 
-**The two failures**
-- **REAL-003:** the PostgreSQL privilege escalation CVE isn't tagged T1068, because its NVD description doesn't use that phrase.
-- **SYN-001:** confidence for a CVE that doesn't exist is 54%, above the 50% limit.
+Run on 2026-12-26 with live NVD and EPSS data, Neo4j and Qdrant. An investigation took 7.1 seconds on average. Details are in [benchmark_results.json](benchmark_results.json).
 
 **What these numbers do and don't show**
-- Severity matched on all 30 alerts. The expected severities apply ARGUS's own rating rules by hand, so this shows that it finds the right data and applies the rules, not that the rules match an analyst's judgement.
-- Copying the scanner's severity would already score 24/30.
-- With NVD, Neo4j and Qdrant all unavailable, the score is 0/30.
-- The alerts, attack graph and scan history are synthetic and small.
+- They show that ARGUS finds the right facts and applies its rules. They don't show that the rules match an analyst's judgement: the same rules were applied by hand to write the expected severities.
+- ARGUS was developed against these alerts, so there is no held-out test set. Expect lower scores on alerts it hasn't seen.
+- The alerts, attack graph, software inventory and scan history are synthetic and small. The CVE data is real.
 
 ---
 
@@ -36,11 +37,12 @@ Triage means looking up the CVE, checking whether the affected service is expose
 
 Given a structured alert (e.g. "Trivy found CVE-2024-XXXX in service X"), ARGUS:
 
-1. Queries NVD for CVE details and EPSS exploit probability scores
-2. Traverses a Neo4j attack graph to find shortest paths from the internet to the affected service
-3. Searches Qdrant for historical scan exposure
-4. Analyses screenshot evidence, if attached, using Claude vision
-5. Rates severity with fixed rules and combines the findings into a structured incident report with confidence scores and MITRE ATT&CK tags
+1. Looks up the CVE in NVD, its EPSS exploit probability, and whether CISA lists it as exploited
+2. Finds paths from the internet to the affected service in a Neo4j graph, with the service's owner and criticality
+3. Compares the installed version with the versions NVD lists as affected
+4. Checks the scan history for open duplicates, earlier fixes and accepted risks
+5. Analyses screenshot evidence, if attached, using Claude vision
+6. Rates severity with fixed rules and combines the findings into a structured incident report with confidence scores and MITRE ATT&CK tags
 
 ---
 
@@ -50,8 +52,9 @@ Given a structured alert (e.g. "Trivy found CVE-2024-XXXX in service X"), ARGUS:
 Alert (FastAPI)
       ↓
 Supervisor Agent (LangGraph)
-      ├── CVE Agent          → NVD API + EPSS
-      ├── Graph Agent        → Neo4j attack paths
+      ├── CVE Agent          → NVD (CVSS, affected versions, CISA list) + EPSS
+      ├── Graph Agent        → Neo4j attack paths, owner, criticality
+      ├── Version Agent      → installed vs. affected versions
       ├── History Agent      → Qdrant scan history
       └── Visual Intel Agent → Claude vision (screenshots)
             ↓
@@ -59,12 +62,27 @@ Supervisor Agent (LangGraph)
             ↓
       MITRE Tagger           → ATT&CK technique mapping
             ↓
-      Incident Report (v2.1)
+      Incident Report (v2.2)
 ```
 
 The agents run in a fixed order and don't use an LLM. The only model call is the Visual Intel Agent's, and only when an alert has screenshots. Severity is always set by rules.
 
-If a lookup fails, the report says so in `data_gaps`. Without a CVSS score, the scanner's severity is used. Unknown reachability counts as reachable.
+If a lookup fails, the report says so in `data_gaps`. Without a CVSS score, the scanner's severity is used. Unknown reachability counts as directly reachable.
+
+### Severity rules
+
+The first rule that matches decides:
+
+| Severity | When |
+|----------|------|
+| INFORMATIONAL | The installed version is outside every affected range |
+| The scanner's rating | There is no CVSS score (at least HIGH if CISA lists the CVE) |
+| CRITICAL | Exposed, and CVSS is 9.0 or higher, or 7.0 or higher and on CISA's list |
+| HIGH | CVSS is 7.0 or higher, or on CISA's list, or exposed with EPSS above 30% |
+| MEDIUM | CVSS is 4.0 or higher, or any path from the internet |
+| LOW | Everything else |
+
+"Exposed" means that only load balancers and gateways sit between the internet and the service. A service behind another service counts as exposed only if its criticality is high.
 
 All tools are exposed as MCP servers via stdio transport. Swapping any tool requires no agent code changes.
 
@@ -82,10 +100,20 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
   "epss_score": 0.99999,
   "severity": "CRITICAL",
   "severity_source": "cvss",
+  "affected": "affected",
+  "component": "Log4j",
+  "installed_version": "2.14.1",
+  "fixed_version": "2.15.0",
+  "known_exploited_since": "2021-12-10",
   "data_gaps": [],
   "reachable_from_internet": true,
   "attack_paths": [["internet", "lb-01", "api-gw", "user-svc"]],
   "hop_count": 3,
+  "exposure": "direct",
+  "owner": "identity",
+  "criticality": "high",
+  "prior_status": "open",
+  "duplicate_of": "scan-024",
   "confidence": {
     "cve_data": 0.9,
     "graph_data": 0.9,
@@ -98,14 +126,16 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
     {"technique_id": "T1071", "technique_name": "Application Layer Protocol", "tactic": "Command and Control"}
   ],
   "remediation": [
+    "Add this alert to the open finding scan-024",
     "Immediately restrict network access to the affected service",
-    "Upgrade Apache Log4j2 to version 2.17.1 or later",
+    "Upgrade Log4j 2.14.1 to 2.15.0 or later",
+    "Prefer Apache Log4j2 2.17.1 or later, which also fixes the follow-up CVEs",
     "Apply WAF rules blocking JNDI lookup patterns: ${jndi:...}",
     "Audit all Java services for Log4j2 dependency",
     "Escalate to security team and initiate incident response procedure"
   ],
-  "mean_time_to_investigate_seconds": 8.2,
-  "report_version": "2.1"
+  "mean_time_to_investigate_seconds": 6.7,
+  "report_version": "2.2"
 }
 ```
 
@@ -119,7 +149,7 @@ All tools are exposed as MCP servers via stdio transport. Swapping any tool requ
 | LLM | Claude Haiku 4.5, for screenshots only |
 | Tool protocol | MCP (Model Context Protocol) — stdio transport |
 | Attack graph | Neo4j 5.x with APOC |
-| Vector search | Qdrant 1.9 |
+| Scan history | Qdrant 1.9, exact-match lookup |
 | Cache | Redis Stack 7.x |
 | Visual intelligence | Claude vision (multimodal) |
 | API | FastAPI + SSE streaming |
@@ -146,7 +176,7 @@ The 10 adversarial alerts confirm that the results stay correct, but they don't 
 - Docker Desktop
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) package manager
-- Anthropic API key
+- Anthropic API key, optional, for screenshots
 - NVD API key, optional but faster (free at https://nvd.nist.gov/developers/request-an-api-key)
 - LangSmith API key, optional, for tracing (free at https://smith.langchain.com)
 
@@ -164,7 +194,7 @@ uv sync
 **2. Configure environment:**
 ```bash
 cp .env.example .env
-# Fill in your API keys in .env
+# Set NEO4J_PASSWORD in .env. The API keys are optional.
 ```
 
 **3. Start infrastructure:**
@@ -177,8 +207,10 @@ uv run python scripts/health_check.py
 
 **4. Start API server (Terminal 1):**
 ```bash
-uv run uvicorn api.main:app --reload --port 8080
+uv run uvicorn api.main:app --port 8080
 ```
+
+Don't add `--reload` on Windows. It makes uvicorn use an event loop that can't start the MCP servers.
 
 **5. Start frontend (Terminal 2):**
 ```bash
@@ -192,18 +224,18 @@ Open http://localhost:8501
 ## Run the benchmark
 
 ```bash
-# Full 30-alert benchmark, saved to benchmark_results.json
+# Full 52-alert benchmark, saved to benchmark_results.json
 uv run python -m benchmark.runner
 
 # By category
 uv run python -m benchmark.runner real
-uv run python -m benchmark.runner synthetic adversarial
+uv run python -m benchmark.runner synthetic adversarial triage
 
 # Upload to Braintrust
 uv run python benchmark/braintrust_upload.py
 ```
 
-It needs Neo4j and Qdrant with the seed data. It takes about 4 minutes and makes no model calls.
+It needs Neo4j and Qdrant with the seed data. It takes about 7 minutes and makes no model calls.
 
 ---
 
@@ -225,11 +257,11 @@ uv run pytest tests/phase5/ -v   # VLM injection detection tests
 ## Project structure
 
 ```
-agent/          LangGraph workflow (4 lookup agents, aggregator, MITRE tagger)
+agent/          LangGraph workflow (5 lookup agents, aggregator, MITRE tagger)
 api/            FastAPI alert ingestion + SSE streaming
 mcp_servers/    MCP tool servers (NVD, Neo4j, Qdrant, Vision)
 frontend/       Streamlit demo UI
-benchmark/      30 alerts, expected answers and scoring
+benchmark/      52 alerts, expected answers and scoring
 data/           Synthetic attack graph + scan history seed
 scripts/        Infrastructure utilities
 tests/          Phase-by-phase test suite
@@ -273,7 +305,9 @@ curl http://localhost:8080/health
 
 ## Known limitations
 
-- **Reachability** means that any network path from the internet exists in the attack graph. It doesn't check whether the vulnerable code is used. A language-matching agent exists in `agent/nodes/reachability_agent.py` but isn't connected. A production version would use Semgrep call-graph analysis against actual service source code.
+- **Version checks** depend on the inventory in the graph and on NVD's product names. A component that isn't in the inventory is reported as not checked. Fixes that a Linux distribution backports are not recognised, so those findings stay open.
+- **Reachability** is based on network paths. It doesn't check whether the vulnerable code or feature is used. A production version would use Semgrep call-graph analysis against the service's source code.
+- **Scan history** is matched by service and CVE ID, not by similarity.
 - **HITL interrupt** is implemented but disabled pending resolution of MemorySaver serialisation with async streaming. Re-enable with SqliteSaver checkpointer.
 - **MITRE ATT&CK mapping** uses a curated 15-technique local database. Production would use the full STIX dataset (600+ techniques).
 - **Attack graph** is synthetic (18 services). Production would ingest real infrastructure topology from a CMDB or cloud provider.

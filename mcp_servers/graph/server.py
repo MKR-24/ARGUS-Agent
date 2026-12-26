@@ -1,9 +1,11 @@
+import functools
 import os
 import logging
 from typing import Any
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 from neo4j import AsyncGraphDatabase
+from neo4j.exceptions import AuthError, ServiceUnavailable
 
 from .models import AttackPath, ServiceInfo
 
@@ -24,7 +26,25 @@ def get_driver():
     return _driver
 
 
+def explain_connection_errors(tool):
+    """Return a short reason for the report, and log the full error."""
+
+    @functools.wraps(tool)
+    async def wrapper(*args, **kwargs):
+        try:
+            return await tool(*args, **kwargs)
+        except ServiceUnavailable as e:
+            logger.error("Neo4j is not reachable: %s", e)
+            return {"error": "Neo4j is not reachable"}
+        except AuthError as e:
+            logger.error("Neo4j login failed: %s", e)
+            return {"error": "Neo4j rejected the username or password"}
+
+    return wrapper
+
+
 @mcp.tool()
+@explain_connection_errors
 async def get_service_info(service_id: str) -> dict[str, Any]:
     # Sanitise input — Neo4j uses parameterised queries so injection is prevented,
     # but we still reject obvious garbage early.
@@ -35,8 +55,8 @@ async def get_service_info(service_id: str) -> dict[str, Any]:
         res = await session.run(
             """
             MATCH (s:Node {id:$sid})
-            OPTIONAL MATCH (s)-[:AFFECTED_BY]->(c:CVE)
-            RETURN s,collect(c.id) AS cves
+            OPTIONAL MATCH (s)-[:RUNS]->(c:Component)
+            RETURN s, collect(properties(c)) AS components
         """,
             sid=service_id,
         )
@@ -50,15 +70,20 @@ async def get_service_info(service_id: str) -> dict[str, Any]:
             type=node["type"],
             version=node.get("version"),
             language=node.get("language"),
-            cves=record["cves"],
+            owner=node.get("owner"),
+            criticality=node.get("criticality"),
+            components=record["components"],
         ).model_dump()
 
 
 @mcp.tool()
+@explain_connection_errors
 async def find_attack_paths(target_service_id: str) -> dict[str, Any]:
     """
     Find shortest attack paths from the internet to the target service.
-    Returns paths with hop count and internet reachability flag.
+    Returns paths with hop count, an internet reachability flag, and exposure:
+    "direct" if only load balancers and gateways are in between, "indirect" if
+    an attacker would first have to take over another service, else "none".
     """
     target_service_id = target_service_id.strip()
     if not target_service_id:
@@ -75,11 +100,24 @@ async def find_attack_paths(target_service_id: str) -> dict[str, Any]:
             tid=target_service_id,
         )
         records = await res.data()
+        res = await session.run(
+            """
+            RETURN EXISTS {
+                MATCH path=(:Node {id: 'internet'})
+                    -[:CONNECTS_TO*1..6]->(:Node {id: $tid})
+                WHERE all(n IN nodes(path)[1..-1] WHERE n.type IN $proxies)
+            } AS direct
+            """,
+            tid=target_service_id,
+            proxies=["network", "gateway"],
+        )
+        direct = (await res.single())["direct"]
 
     if not records:
         return {
             "paths": [],
             "reachable_from_internet": False,
+            "exposure": "none",
             "message": f"No path from internet to '{target_service_id}'",
         }
     paths = [
@@ -90,7 +128,11 @@ async def find_attack_paths(target_service_id: str) -> dict[str, Any]:
         ).model_dump()
         for r in records
     ]
-    return {"paths": paths, "reachable_from_internet": True}
+    return {
+        "paths": paths,
+        "reachable_from_internet": True,
+        "exposure": "direct" if direct else "indirect",
+    }
 
 
 if __name__ == "__main__":

@@ -1,4 +1,7 @@
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class ToolError(Exception):
@@ -22,7 +25,8 @@ def extract_tool_result(raw) -> dict:
 
     Raises ToolError when the tool failed. The adapter returns exceptions as
     plain text and our own servers return {"error": ...}; neither may be
-    mistaken for a lookup that found nothing.
+    mistaken for a lookup that found nothing. The message goes into the report,
+    so the full text of an unexpected failure is only logged.
     """
     result = raw
     if not isinstance(raw, dict):
@@ -32,7 +36,8 @@ def extract_tool_result(raw) -> dict:
         try:
             result = json.loads(text)
         except json.JSONDecodeError:
-            raise ToolError(text or "Tool returned empty output") from None
+            logger.error("Tool failed: %s", text or "empty output")
+            raise ToolError("unexpected error, details are in the API log") from None
     if not isinstance(result, dict):
         raise ToolError(f"Unexpected tool output: {result!r}")
     if result.get("error"):

@@ -64,12 +64,13 @@ async def graph_agent_node(state: AgentState) -> Command:
                 "graph_findings": {
                     "service_info": service_info,
                     "reachable_from_internet": path_info,
+                    "exposure": paths_info["exposure"],
                     "attack_paths": [p.get("path", []) for p in paths],
                     "hop_count": hop_count,
                     "success": True,
                 }
             },
-            goto="history_agent",
+            goto="version_agent",
         )
 
     except Exception as e:
@@ -84,5 +85,5 @@ async def graph_agent_node(state: AgentState) -> Command:
             )
         return Command(
             update={"graph_findings": {"success": False, "error": str(e)}},
-            goto="history_agent",
+            goto="version_agent",
         )

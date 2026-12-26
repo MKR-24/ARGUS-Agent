@@ -69,6 +69,8 @@ async def cve_agent_node(state: AgentState) -> Command:
                     "epss_score": epss,
                     "description": result.get("description"),
                     "published": result.get("published"),
+                    "known_exploited_since": result.get("known_exploited_since"),
+                    "affected_products": result.get("affected_products", []),
                     "success": cvss is not None,
                 }
             },
